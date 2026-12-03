@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="school_nrc_type_view_tree" model="ir.ui.view">
+        <field name="name">school.nrc.type.tree</field>
+        <field name="model">school.nrc.type</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="name_mm"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="school_nrc_type_view_form" model="ir.ui.view">
+        <field name="name">school.nrc.type.form</field>
+        <field name="model">school.nrc.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="name_mm"/>
+                        </group>
+                    </group>
+                </sheet>
+                            <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="school_nrc_type_action" model="ir.actions.act_window">
+        <field name="name">NRC Type</field>
+        <field name="res_model">school.nrc.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="school_nrc_code_view_tree" model="ir.ui.view">
+        <field name="name">school.nrc.code.tree</field>
+        <field name="model">school.nrc.code</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="name_mm"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="school_nrc_code_view_form" model="ir.ui.view">
+        <field name="name">school.nrc.code.form</field>
+        <field name="model">school.nrc.code</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="name_mm"/>
+                        </group>
+                    </group>
+                </sheet>
+                            <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="school_nrc_code_action" model="ir.actions.act_window">
+        <field name="name">NRC Code</field>
+        <field name="res_model">school.nrc.code</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="school_nrc_township_code_view_tree" model="ir.ui.view">
+        <field name="name">school.nrc.township.code.tree</field>
+        <field name="model">school.nrc.township.code</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="nrc_desc_mm"/>
+                <field name="nrc_code_id"/>
+                <field name="nrc_no"/>
+                <field name="form_code"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="school_nrc_township_code_view_form" model="ir.ui.view">
+        <field name="name">school.nrc.township.code.form</field>
+        <field name="model">school.nrc.township.code</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="nrc_desc_mm"/>
+                            <field name="nrc_code_id"/>
+                            <field name="nrc_no"/>
+                            <field name="form_code"/>
+                        </group>
+                    </group>
+                </sheet>
+                            <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="school_nrc_township_code_action" model="ir.actions.act_window">
+        <field name="name">NRC Township Code</field>
+        <field name="res_model">school.nrc.township.code</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+</odoo>

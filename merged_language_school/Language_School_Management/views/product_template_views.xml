@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_product_template_form_stationery_fields" model="ir.ui.view">
+        <field name="name">product.template.form.stationery.fields</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="is_stationery" invisible="1"/>
+                <field name="language_id"
+                       attrs="{'invisible': [('is_stationery', '=', False)]}"/>
+                <field name="lvl_id"
+                       attrs="{'invisible': [('is_stationery', '=', False)]}"/>
+                <field name="book_id"
+                       attrs="{'invisible': [('is_stationery', '=', False)]}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

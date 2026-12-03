@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="school_language_view_tree" model="ir.ui.view">
+        <field name="name">school.language.tree</field>
+        <field name="model">school.language</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="school_language_view_form" model="ir.ui.view">
+        <field name="name">school.language.form</field>
+        <field name="model">school.language</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                    </group>
+                </sheet>
+                            <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="school_language_action" model="ir.actions.act_window">
+        <field name="name">Language</field>
+        <field name="res_model">school.language</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="school_level_view_tree" model="ir.ui.view">
+        <field name="name">school.level.tree</field>
+        <field name="model">school.level</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="language_id"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="school_level_view_form" model="ir.ui.view">
+        <field name="name">school.level.form</field>
+        <field name="model">school.level</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="language_id"/>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                </sheet>
+                            <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="school_level_view_search" model="ir.ui.view">
+        <field name="name">school.level.search</field>
+        <field name="model">school.level</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="language_id"/>
+                <group expand="0" string="Group By">
+                    <filter string="Language" name="group_language" context="{'group_by': 'language_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="school_level_action" model="ir.actions.act_window">
+        <field name="name">Level</field>
+        <field name="res_model">school.level</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_group_language': 1}</field>
+    </record>
+</odoo>

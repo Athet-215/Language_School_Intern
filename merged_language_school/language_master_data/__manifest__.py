@@ -1,0 +1,19 @@
+{
+    'name': 'Language Master Data',
+    'version': '15.0.1.0.0',
+    'category': 'Education',
+    'summary': 'Manage Language School Master Data',
+    'depends': ['base', 'mail'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/address_views.xml',
+        'views/nrc_views.xml',
+        'views/language_views.xml',
+        'views/class_setup_views.xml',
+        'views/menus.xml',
+    ],
+    'application': True,
+    'installable': True,
+    'auto_install': False,
+    'license': 'LGPL-3',
+}

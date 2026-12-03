@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_language_school_user,access.language.school.user,model_language_school,base.group_user,1,1,1,1
+access_language_student_user,language.student.user,model_language_student,base.group_user,1,1,1,1
+access_language_teacher_user,language.teacher.user,model_language_teacher,base.group_user,1,1,1,1
+access_language_enrollment_user,language.enrollment.user,model_language_enrollment,base.group_user,1,1,1,1
