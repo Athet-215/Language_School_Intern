@@ -1,0 +1,43 @@
+<odoo>
+    <!--  Employee create/edit form: Type (Student / Teacher)  -->
+    <record id="hr_employee_form_view_school_type" model="ir.ui.view">
+        <field name="name">hr.employee.form.school.type</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="employee_type" />
+            </xpath>
+        </field>
+    </record>
+    <!--  Employee list: show Type  -->
+    <record id="hr_employee_tree_view_school_type" model="ir.ui.view">
+        <field name="name">hr.employee.tree.school.type</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="employee_type" />
+            </xpath>
+        </field>
+    </record>
+    <!--  Employee search: Students / Teachers filters and Group By Type  -->
+    <record id="hr_employee_search_view_school_type" model="ir.ui.view">
+        <field name="name">hr.employee.search.school.type</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator />
+                <filter name="filter_students" string="Students"
+                    domain="[('employee_type', '=', 'student')]" />
+                <filter name="filter_teachers" string="Teachers"
+                    domain="[('employee_type', '=', 'teacher')]" />
+                <group expand="0" string="Group By">
+                    <filter name="group_employee_type" string="Type"
+                        context="{'group_by': 'employee_type'}" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

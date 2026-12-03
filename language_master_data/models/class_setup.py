@@ -36,23 +36,3 @@ class SchoolClassTime(models.Model):
                 self._float_to_time(rec.time_to),
             )
 
-
-class SchoolTextbook(models.Model):
-    _name = 'school.textbook'
-    _description = 'Textbook'
-    _order = 'name'
-
-    name = fields.Char(string='Name', required=True)
-    language_id = fields.Many2one('school.language', string='Language', required=True)
-    level_id = fields.Many2one('school.level', string='Level')
-    price = fields.Float(string='Price')
-
-
-class SchoolUniform(models.Model):
-    _name = 'school.uniform'
-    _description = 'Uniform'
-    _rec_name = 'size'
-    _order = 'size'
-
-    size = fields.Char(string='Size', required=True)
-    price = fields.Float(string='Price')

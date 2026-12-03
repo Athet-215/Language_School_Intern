@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_language_attendance_tree" model="ir.ui.view">
+        <field name="name">language.attendance.tree</field>
+        <field name="model">language.attendance</field>
+        <field name="arch" type="xml">
+            <tree string="Attendances"
+                  decoration-warning="status == 'late'"
+                  decoration-danger="status == 'absent'">
+                <field name="employee_id"/>
+                <field name="employee_code"/>
+                <field name="job_title"/>
+                <field name="department_id"/>
+                <field name="branch_city_id"/>
+                <field name="date"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_attendance_form" model="ir.ui.view">
+        <field name="name">language.attendance.form</field>
+        <field name="model">language.attendance</field>
+        <field name="arch" type="xml">
+            <form string="Attendance">
+                <sheet>
+                    <field name="employee_type" invisible="1"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="employee_id" placeholder="Student / Teacher"
+                                   domain="[('employee_type', 'in', ['student', 'teacher'])]"
+                                   options="{'no_create': True}"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="employee_code"/>
+                            <field name="job_title"
+                                   attrs="{'invisible': [('employee_type', '!=', 'teacher')]}"/>
+                            <field name="department_id"/>
+                            <field name="branch_city_id" options="{'no_create': True}"/>
+                            <field name="station"/>
+                        </group>
+                        <group>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                            <field name="status"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_language_attendance_search" model="ir.ui.view">
+        <field name="name">language.attendance.search</field>
+        <field name="model">language.attendance</field>
+        <field name="arch" type="xml">
+            <search string="Attendances">
+                <field name="employee_id"/>
+                <field name="employee_code"/>
+                <field name="department_id"/>
+                <field name="branch_city_id"/>
+                <filter name="filter_late" string="Late" domain="[('status', '=', 'late')]"/>
+                <filter name="filter_present" string="Present" domain="[('status', '=', 'present')]"/>
+                <filter name="filter_absent" string="Absent" domain="[('status', '=', 'absent')]"/>
+                <separator/>
+                <filter name="filter_students" string="Students"
+                        domain="[('employee_type', '=', 'student')]"/>
+                <filter name="filter_teachers" string="Teachers"
+                        domain="[('employee_type', '=', 'teacher')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_branch" string="Branch (City)" context="{'group_by': 'branch_city_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_attendance" model="ir.actions.act_window">
+        <field name="name">Attendances</field>
+        <field name="res_model">language.attendance</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_language_attendance_root"
+              name="Attendances"
+              sequence="30"/>
+
+    <menuitem id="menu_language_attendance"
+              name="Attendances"
+              parent="menu_language_attendance_root"
+              action="action_language_attendance"
+              sequence="10"/>
+</odoo>

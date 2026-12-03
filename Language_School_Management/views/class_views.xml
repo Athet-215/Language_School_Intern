@@ -1,88 +1,166 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Product form (Inventory > Products): Class fields appear when
-         Product Type = Service and Product Category = Class -->
+    <!--  Product form: a "Class Information" section appears below General Information
+         when Product Type = Service and Product Category = Class  -->
     <record id="product_template_form_view_class" model="ir.ui.view">
         <field name="name">product.template.form.class</field>
         <field name="model">product.template</field>
-        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="inherit_id" ref="product.product_template_form_view" />
         <field name="arch" type="xml">
+            <xpath expr="//label[@for='name']" position="attributes">
+                <attribute name="attrs">{'invisible': [('is_class', '=', True)]}</attribute>
+            </xpath>
+            <xpath expr="//label[@for='name']" position="after">
+                <label class="oe_edit_only" for="name" string="Class Description"
+                    attrs="{'invisible': [('is_class', '=', False)]}" />
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]//field[@name='name']" position="attributes">
+                <attribute name="attrs">{'readonly': [('is_class', '=', True)]}</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_view_students" type="object"
-                        class="oe_stat_button" icon="fa-users"
-                        attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}">
-                    <field name="class_student_count" widget="statinfo" string="Student Data"/>
+                <button name="action_view_students" type="object" class="oe_stat_button"
+                    icon="fa-users"
+                    attrs="{'invisible': ['|', '|', ('id', '=', False), ('is_class', '=', False), ('type', '!=', 'service')]}">
+                    <field name="class_student_count" widget="statinfo" string="Student Data" />
                 </button>
             </xpath>
-            <xpath expr="//field[@name='categ_id']" position="after">
-                <field name="is_class" invisible="1"/>
-                <field name="type" invisible="1"/>
-                <field name="class_code" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_size" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_language_id" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_level_id" domain="[('language_id', '=', class_language_id)]" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_teacher_id" options="{'no_create': True}" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_student_service_id" options="{'no_create': True}" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_city_id" options="{'no_create': True}" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_start_date" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_end_date" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <field name="class_duration" readonly="1" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <label for="class_time_from" string="Class Time" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}"/>
-                <div class="o_row" attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}">
-                    <field name="class_time_from"/>
-                    <field name="class_time_from_ampm"/>
-                    <span>to</span>
-                    <field name="class_time_to"/>
-                    <field name="class_time_to_ampm"/>
-                </div>
+            <xpath expr="//group[@name='group_standard_price']/.." position="after">
+                <field name="is_class" invisible="1" />
+                <field name="type" invisible="1" />
+                <group string="Class Information" name="class_information"
+                    attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}">
+                    <group name="class_info_left">
+                        <field name="class_code" readonly="1" />
+                        <field name="class_size" />
+                        <field name="class_start_date" />
+                        <field name="class_end_date" />
+                        <field name="class_duration" readonly="1" />
+                        <label for="class_time_from" string="Class Time" />
+                        <div class="o_row">
+                            <field name="class_time_from" />
+                            <field name="class_time_from_ampm" />
+                            <span>to</span>
+                            <field name="class_time_to" />
+                            <field name="class_time_to_ampm" />
+                        </div>
+                    </group>
+                    <group name="class_info_right">
+                        <field name="class_language_id"
+                            attrs="{'required': [('is_class', '=', True), ('type', '=', 'service')]}" />
+                        <field name="class_level_id"
+                            domain="[('language_id', '=', class_language_id)]"
+                            attrs="{'required': [('is_class', '=', True), ('type', '=', 'service')]}" />
+                        <field name="class_intake_id" options="{'no_create': True}" />
+                        <field name="class_teacher_id" options="{'no_create': True}" />
+                        <field name="class_student_service_id" options="{'no_create': True}" />
+                        <field name="class_city_id" options="{'no_create': True}" />
+                    </group>
+                </group>
             </xpath>
         </field>
     </record>
-
-    <!-- Class list (Language School > Class) -->
+    <!--  "Purchased" stat button (added by the purchase module on the
+         product_template_only_form_view): hide it while a new Class is being created  -->
+    <record id="product_template_only_form_view_class_purchase" model="ir.ui.view">
+        <field name="name">product.template.only.form.class.purchase</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_po']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('purchase_ok', '=', False), '&amp;', ('id',
+                    '=', False), ('is_class', '=', True)]}</attribute>
+            </xpath>
+        </field>
+    </record>
+    <!--  Class list (Language School > Class)  -->
     <record id="view_language_class_tree" model="ir.ui.view">
         <field name="name">language.class.tree</field>
         <field name="model">product.template</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <tree string="Classes">
-                <field name="name" string="Class Name"/>
-                <field name="class_code"/>
-                <field name="class_language_id"/>
-                <field name="class_level_id"/>
-                <field name="class_teacher_id"/>
-                <field name="class_city_id"/>
-                <field name="class_start_date"/>
-                <field name="class_end_date"/>
-                <field name="class_duration"/>
-                <field name="class_time"/>
-                <field name="list_price" string="Class Fees"/>
+                <field name="class_code" />
+                <field name="name" string="Class Description" />
+                <field name="class_language_id" />
+                <field name="class_level_id" />
+                <field name="class_intake_id" />
+                <field name="class_teacher_id" />
+                <field name="class_city_id" />
+                <field name="class_start_date" />
+                <field name="class_end_date" />
+                <field name="class_duration" />
+                <field name="class_time" />
+                <field name="list_price" string="Class Fees" />
             </tree>
         </field>
     </record>
-
+    <!--  Class search: ready-made Group By (no need for "Add Custom Group")  -->
+    <record id="view_language_class_search" model="ir.ui.view">
+        <field name="name">language.class.search</field>
+        <field name="model">product.template</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Classes">
+                <field name="name" string="Class Description" />
+                <field name="class_code" />
+                <field name="class_language_id" />
+                <field name="class_level_id" />
+                <field name="class_intake_id" />
+                <field name="class_teacher_id" />
+                <field name="class_city_id" />
+                <separator />
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]" />
+                <group expand="0" string="Group By">
+                    <filter name="group_language" string="Language"
+                        context="{'group_by': 'class_language_id'}" />
+                    <filter name="group_level" string="Level"
+                        context="{'group_by': 'class_level_id'}" />
+                    <filter name="group_intake" string="Intake"
+                        context="{'group_by': 'class_intake_id'}" />
+                    <filter name="group_teacher" string="Teacher"
+                        context="{'group_by': 'class_teacher_id'}" />
+                    <filter name="group_city" string="Branch (City)"
+                        context="{'group_by': 'class_city_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
     <record id="action_language_class" model="ir.actions.act_window">
         <field name="name">Class</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">tree,form</field>
         <field name="domain">[('is_class', '=', True)]</field>
-        <field name="context" eval="{'default_categ_id': ref('product_category_class'), 'default_type': 'service', 'default_detailed_type': 'service', 'default_list_price': 0}"/>
+        <field name="search_view_id" ref="view_language_class_search" />
+        <field name="context"
+            eval="{'default_categ_id': ref('product_category_class'), 'default_type': 'service', 'default_detailed_type': 'service', 'default_list_price': 0}" />
     </record>
-
     <record id="action_language_class_view_tree" model="ir.actions.act_window.view">
-        <field name="sequence" eval="1"/>
+        <field name="sequence" eval="1" />
         <field name="view_mode">tree</field>
-        <field name="view_id" ref="view_language_class_tree"/>
-        <field name="act_window_id" ref="action_language_class"/>
+        <field name="view_id" ref="view_language_class_tree" />
+        <field name="act_window_id" ref="action_language_class" />
     </record>
-
-    <!-- Create / open a class with the standard Inventory product form -->
+    <!--  Create / open a class with the standard Inventory product form  -->
     <record id="action_language_class_view_form" model="ir.actions.act_window.view">
-        <field name="sequence" eval="2"/>
+        <field name="sequence" eval="2" />
         <field name="view_mode">form</field>
-        <field name="view_id" ref="product.product_template_only_form_view"/>
-        <field name="act_window_id" ref="action_language_class"/>
+        <field name="view_id" ref="product.product_template_only_form_view" />
+        <field name="act_window_id" ref="action_language_class" />
     </record>
+<<<<<<< Updated upstream
 
     
+=======
+    <!--  Select classes in the list > Action > Regenerate Class Code  -->
+    <record id="action_server_regenerate_class_code" model="ir.actions.server">
+        <field name="name">Regenerate Class Code</field>
+        <field name="model_id" ref="product.model_product_template" />
+        <field name="binding_model_id" ref="product.model_product_template" />
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_regenerate_class_code()</field>
+    </record>
+    <menuitem id="menu_language_class" name="Class" parent="menu_language_school_root"
+        action="action_language_class" sequence="20" />
+>>>>>>> Stashed changes
 </odoo>

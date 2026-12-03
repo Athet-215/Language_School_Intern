@@ -26,6 +26,7 @@ class ProductTemplate(models.Model):
         domain="[('language_id', '=', language_id)]"
     )
 
+<<<<<<< Updated upstream
     book_id = fields.Char(
         string='Book ID',
         readonly=True,
@@ -61,6 +62,9 @@ class ProductTemplate(models.Model):
                 vals['book_id'] = level._get_book_sequence().next_by_id()
 
         return super().create(vals_list)
+=======
+    is_stationery = fields.Boolean(compute='_compute_is_stationery',store=True)
+>>>>>>> Stashed changes
 
     @api.depends('categ_id', 'categ_id.name')
     def _compute_is_stationery(self):

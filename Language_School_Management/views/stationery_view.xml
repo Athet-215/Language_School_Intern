@@ -1,11 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <odoo>
+<<<<<<< Updated upstream
 
     <!-- Stationery Action -->
+=======
+>>>>>>> Stashed changes
     <record id="action_stationery_products" model="ir.actions.act_window">
         <field name="name">Stationery</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">kanban,tree,form</field>
+<<<<<<< Updated upstream
 
         <field name="domain"
                eval="[('categ_id', '=', ref('Language_School_Management.product_category_stationery'))]"/>
@@ -19,19 +22,34 @@
     </record>
 
     <!-- Stationery Search View -->
+=======
+        <field name="domain"
+            eval="[('categ_id', '=', ref('Language_School_Management.product_category_stationery'))]" />
+        <field name="context"
+            eval="{'default_categ_id': ref('Language_School_Management.product_category_stationery')}" />
+    </record>
+    <record id="action_stationery_products" model="ir.actions.act_window">
+        <field name="name">Stationery</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('categ_id.name', '=', 'Stationery')]</field>
+        <field name="context">{'default_categ_id': 4}</field>
+    </record>
+>>>>>>> Stashed changes
     <record id="view_product_template_search_stationery" model="ir.ui.view">
         <field name="name">product.template.search.stationery</field>
         <field name="model">product.template</field>
-        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="inherit_id" ref="product.product_template_search_view" />
         <field name="arch" type="xml">
 
             <xpath expr="//field[@name='name']" position="after">
-                <field name="language_id"/>
-                <field name="lvl_id"/>
-                <field name="book_id"/>
+                <field name="language_id" />
+                <field name="lvl_id" />
+                <field name="book_id" />
             </xpath>
 
             <xpath expr="//filter[@name='categ_id']" position="after">
+<<<<<<< Updated upstream
 
                 <filter string="Language"
                         name="group_language"
@@ -41,9 +59,17 @@
                         name="group_level"
                         context="{'group_by': 'lvl_id'}"/>
 
+=======
+                <filter string="Language" name="group_language"
+                    context="{'group_by': 'language_id'}" />
+                <filter string="Level" name="group_level" context="{'group_by': 'lvl_id'}" />
+>>>>>>> Stashed changes
             </xpath>
 
         </field>
     </record>
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
 </odoo>

@@ -1,0 +1,5 @@
+<odoo>
+    <!--  Create an Employee for existing students / teachers that have none yet  -->
+    <function model="language.student" name="_backfill_employees" />
+    <function model="language.teacher" name="_backfill_employees" />
+</odoo>

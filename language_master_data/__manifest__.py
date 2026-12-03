@@ -10,6 +10,8 @@
         'views/nrc_views.xml',
         'views/language_views.xml',
         'views/class_setup_views.xml',
+        'views/department_views.xml',
+        'views/intake_views.xml',
         'views/menus.xml',
     ],
     'application': True,

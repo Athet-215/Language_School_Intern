@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_language_work_schedule_tree" model="ir.ui.view">
+        <field name="name">language.work.schedule.tree</field>
+        <field name="model">language.work.schedule</field>
+        <field name="arch" type="xml">
+            <tree string="Work Schedule">
+                <field name="name"/>
+                <field name="branch_city_id"/>
+                <field name="station"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="early_check_in" string="Earliest CheckIn From" widget="float_time"/>
+                <field name="latest_check_in" string="Earliest CheckIn To" widget="float_time"/>
+                <field name="latest_check_out" string="Latest CheckOut" widget="float_time"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_work_schedule_form" model="ir.ui.view">
+        <field name="name">language.work.schedule.form</field>
+        <field name="model">language.work.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Work Schedule">
+                <sheet>
+                    <group>
+                        <field name="name" placeholder="e.g. YGN-Morning Shift"/>
+                        <field name="branch_city_id" options="{'no_create': True}"/>
+                        <field name="station"/>
+                        <field name="department_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <label for="early_check_in"/>
+                        <div class="o_row">
+                            <field name="early_check_in" widget="float_time"/>
+                            <span>24 Hour</span>
+                        </div>
+                        <label for="latest_check_in"/>
+                        <div class="o_row">
+                            <field name="latest_check_in" widget="float_time"/>
+                            <span>24 Hour</span>
+                        </div>
+                        <label for="latest_check_out"/>
+                        <div class="o_row">
+                            <field name="latest_check_out" widget="float_time"/>
+                            <span>24 Hour</span>
+                        </div>
+                        <label for="late_allow"/>
+                        <div class="o_row">
+                            <field name="late_allow" widget="float_time"/>
+                            <span>Minutes Allow</span>
+                        </div>
+                    </group>
+                    <notebook>
+                        <page string="Work Schedule Line" name="work_schedule_line">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="day"/>
+                                    <field name="regular_from" widget="float_time"/>
+                                    <field name="regular_to" widget="float_time"/>
+                                    <field name="lunch_from" widget="float_time"/>
+                                    <field name="lunch_to" widget="float_time"/>
+                                    <field name="additional_from" widget="float_time"/>
+                                    <field name="additional_to" widget="float_time"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_language_work_schedule_search" model="ir.ui.view">
+        <field name="name">language.work.schedule.search</field>
+        <field name="model">language.work.schedule</field>
+        <field name="arch" type="xml">
+            <search string="Work Schedule">
+                <field name="name"/>
+                <field name="branch_city_id"/>
+                <field name="station"/>
+                <field name="department_ids"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_branch" string="Branch (City)"
+                            context="{'group_by': 'branch_city_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_work_schedule" model="ir.actions.act_window">
+        <field name="name">Work Schedule</field>
+        <field name="res_model">language.work.schedule</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_language_work_schedule"
+              name="Work Schedule"
+              parent="menu_language_attendance_root"
+              action="action_language_work_schedule"
+              sequence="20"/>
+</odoo>

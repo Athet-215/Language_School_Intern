@@ -1,93 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_school_root" name="Master Data" sequence="10" 
-        web_icon="language_master_data,static/description/master.png"/>
-
-    <menuitem id="menu_school_address"
-              name="Address"
-              parent="menu_school_root"
-              sequence="10"/>
-
-    <menuitem id="menu_school_township"
-              name="Townships"
-              parent="menu_school_address"
-              action="school_township_action"
-              sequence="10"/>
-
-    <menuitem id="menu_school_city"
-              name="City"
-              parent="menu_school_address"
-              action="school_city_action"
-              sequence="20"/>
-
-    <menuitem id="menu_school_region"
-              name="Regions"
-              parent="menu_school_address"
-              action="school_region_action"
-              sequence="30"/>
-
-    <menuitem id="menu_school_division"
-              name="Division"
-              parent="menu_school_address"
-              action="school_division_action"
-              sequence="40"/>
-
-    <menuitem id="menu_school_district"
-              name="District"
-              parent="menu_school_address"
-              action="school_district_action"
-              sequence="50"/>
-
-    <menuitem id="menu_school_nrc"
-              name="NRC"
-              parent="menu_school_root"
-              sequence="20"/>
-
-    <menuitem id="menu_school_nrc_code"
-              name="NRC Codes"
-              parent="menu_school_nrc"
-              action="school_nrc_code_action"
-              sequence="10"/>
-
-    <menuitem id="menu_school_nrc_township_code"
-              name="NRC Township Codes"
-              parent="menu_school_nrc"
-              action="school_nrc_township_code_action"
-              sequence="20"/>
-
-    <menuitem id="menu_school_nrc_type"
-              name="NRC Types"
-              parent="menu_school_nrc"
-              action="school_nrc_type_action"
-              sequence="30"/>
-
-    <menuitem id="menu_school_configuration"
-              name="Configuration"
-              parent="menu_school_root"
-              sequence="90"/>
-
-    <menuitem id="menu_school_language"
-              name="Language"
-              parent="menu_school_configuration"
-              action="school_language_action"
-              sequence="10"/>
-
-    <menuitem id="menu_school_level"
-              name="Level"
-              parent="menu_school_configuration"
-              action="school_level_action"
-              sequence="20"/>
-
-    <menuitem id="menu_school_textbook"
-              name="Textbook"
-              parent="menu_school_configuration"
-              action="school_textbook_action"
-              sequence="30"/>
-
-    <menuitem id="menu_school_uniform"
-              name="Uniform"
-              parent="menu_school_configuration"
-              action="school_uniform_action"
-              sequence="40"/>
-
+<menuitem id="menu_school_root" name="Master Data" sequence="10" web_icon="language_master_data,static/description/master.png"/>
+<menuitem id="menu_school_address" name="Address" parent="menu_school_root" sequence="10"/>
+<menuitem id="menu_school_township" name="Townships" parent="menu_school_address" action="school_township_action" sequence="10"/>
+<menuitem id="menu_school_city" name="City" parent="menu_school_address" action="school_city_action" sequence="20"/>
+<menuitem id="menu_school_region" name="Regions" parent="menu_school_address" action="school_region_action" sequence="30"/>
+<menuitem id="menu_school_division" name="Division" parent="menu_school_address" action="school_division_action" sequence="40"/>
+<menuitem id="menu_school_district" name="District" parent="menu_school_address" action="school_district_action" sequence="50"/>
+<menuitem id="menu_school_nrc" name="NRC" parent="menu_school_root" sequence="20"/>
+<menuitem id="menu_school_nrc_code" name="NRC Codes" parent="menu_school_nrc" action="school_nrc_code_action" sequence="10"/>
+<menuitem id="menu_school_nrc_township_code" name="NRC Township Codes" parent="menu_school_nrc" action="school_nrc_township_code_action" sequence="20"/>
+<menuitem id="menu_school_nrc_type" name="NRC Types" parent="menu_school_nrc" action="school_nrc_type_action" sequence="30"/>
+<menuitem id="menu_school_configuration" name="Configuration" parent="menu_school_root" sequence="90"/>
+<menuitem id="menu_school_language" name="Language" parent="menu_school_configuration" action="school_language_action" sequence="10"/>
+<menuitem id="menu_school_level" name="Level" parent="menu_school_configuration" action="school_level_action" sequence="20"/>
+<menuitem id="menu_school_intake" name="Intake" parent="menu_school_root" action="school_intake_action" sequence="100"/>
 </odoo>

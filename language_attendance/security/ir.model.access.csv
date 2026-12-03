@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_language_attendance_user,language.attendance.user,model_language_attendance,base.group_user,1,1,1,1
+
+access_language_work_schedule,access.language.work.schedule,model_language_work_schedule,base.group_user,1,1,1,1
+access_language_work_schedule_line,access.language.work.schedule.line,model_language_work_schedule_line,base.group_user,1,1,1,1
