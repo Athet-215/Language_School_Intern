@@ -21,13 +21,35 @@
         action="action_language_school_purchase"
         sequence="2"/>
 
+    <!-- Product Parent -->
+    <menuitem
+        id="menu_language_school_product"
+        name="Product"
+        parent="menu_language_school_root"
+        sequence="3"
+    />
+
+    
+<!-- Class -->
+    <menuitem
+        id="menu_language_school_class"
+        name="Class"
+        parent="menu_language_school_product"
+        action="action_language_class"
+        sequence="1"
+    />
+
+    <!-- Stationery -->
     <menuitem
         id="menu_language_school_stationery"
         name="Stationery"
-        parent="menu_language_school_root"
+        parent="menu_language_school_product"
         action="action_stationery_products"
-        sequence="3"/>
+        sequence="2"
+    />
+    
 
+    
     
 
 </odoo>
