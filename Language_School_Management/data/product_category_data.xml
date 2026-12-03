@@ -4,5 +4,10 @@
         <record id="product_category_stationery" model="product.category">
             <field name="name">Stationery</field>
         </record>
+
+        <record id="product_category_uniform" model="product.category">
+            <field name="name">Uniform</field>
+        </record>
     </data>
+    
 </odoo>

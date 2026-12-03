@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Separate Custom Sale Order Form -->
+    <record id="view_language_school_sale_order_form"
+            model="ir.ui.view">
+
+        <field name="name">language.school.sale.order.form</field>
+        <field name="model">sale.order</field>
+
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+
+            <!-- Add Toggle -->
+            <xpath expr="//sheet" position="inside">
+                <group>
+                    <field name="use_custom_form"
+                           string="Sale Form"
+                           widget="boolean_toggle"/>
+                </group>
+            </xpath>
+
+            <!-- Original Information -->
+            <xpath expr="//sheet/group[@name='sale_header']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {'invisible': [('use_custom_form', '=', True)]}
+                </attribute>
+
+            </xpath>
+
+            <!-- Custom Information -->
+            <xpath expr="//sheet/group[@name='sale_header']"
+                   position="after">
+
+                <group attrs="{'invisible': [('use_custom_form', '=', False)]}">
+
+                    <group string="Customer Information">
+
+                        <field name="partner_id"
+                               string="Customer Name"/>
+
+                        <field name="customer_email"/>
+
+                        <field name="customer_phone"/>
+
+                        <field name="branch_id"/>
+
+                    </group>
+
+                    <group string="Student Information">
+
+                        <field name="student_id"
+                               string="Student Name"/>
+
+                        <field name="student_email"/>
+
+                        <field name="student_phone"/>
+
+                        <field name="pricelist_id"
+                               string="Currency"/>
+
+                    </group>
+
+                </group>
+
+            </xpath>
+
+            <!-- Hide Taxes Column in Custom Mode -->
+            <xpath expr="//field[@name='order_line']//field[@name='tax_id']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {'column_invisible': [('parent.use_custom_form', '=', True)]}
+                </attribute>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Custom Sale Action -->
+    <record id="action_language_school_sale_order"
+            model="ir.actions.act_window">
+
+        <field name="name">Sales</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+
+    </record>
+
+    <!-- Use Custom Form Only in This Action -->
+    <record id="action_language_school_sale_order_form"
+            model="ir.actions.act_window.view">
+
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">form</field>
+
+        <field name="view_id"
+               ref="view_language_school_sale_order_form"/>
+
+        <field name="act_window_id"
+               ref="action_language_school_sale_order"/>
+
+    </record>
+
+</odoo>

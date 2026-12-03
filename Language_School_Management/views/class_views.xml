@@ -84,9 +84,5 @@
         <field name="act_window_id" ref="action_language_class"/>
     </record>
 
-    <menuitem id="menu_language_class"
-              name="Class"
-              parent="menu_language_school_root"
-              action="action_language_class"
-              sequence="20"/>
+    
 </odoo>
