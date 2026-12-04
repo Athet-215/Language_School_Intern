@@ -147,10 +147,10 @@
         <field name="view_id" ref="product.product_template_only_form_view" />
         <field name="act_window_id" ref="action_language_class" />
     </record>
-<<<<<<< Updated upstream
+
 
     
-=======
+
     <!--  Select classes in the list > Action > Regenerate Class Code  -->
     <record id="action_server_regenerate_class_code" model="ir.actions.server">
         <field name="name">Regenerate Class Code</field>
@@ -160,7 +160,5 @@
         <field name="state">code</field>
         <field name="code">records.action_regenerate_class_code()</field>
     </record>
-    <menuitem id="menu_language_class" name="Class" parent="menu_language_school_root"
-        action="action_language_class" sequence="20" />
->>>>>>> Stashed changes
+    
 </odoo>

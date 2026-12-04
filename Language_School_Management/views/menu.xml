@@ -1,5 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-<<<<<<< Updated upstream
 
     <menuitem
         id="menu_language_school_root"
@@ -7,7 +7,6 @@
         sequence="10"
         web_icon="Language_School_Management,static/description/logo.png"/>
 
-    
     <menuitem
         id="menu_language_school_purchase"
         name="Purchase"
@@ -23,8 +22,7 @@
         sequence="3"
     />
 
-    
-<!-- Class -->
+    <!-- Class -->
     <menuitem
         id="menu_language_school_class"
         name="Class"
@@ -50,14 +48,5 @@
         action="action_language_school_sale_order"
         sequence="4"
     />
-    
 
-    
-    
-
-=======
-<menuitem id="menu_language_school_root" name="Language School" sequence="10" web_icon="Language_School_Management,static/description/logo.png"/>
-<menuitem id="menu_language_school_purchase" name="Purchase" parent="menu_language_school_root" action="action_language_school_purchase" sequence="2"/>
-<menuitem id="menu_language_school_stationery" name="Stationery" parent="menu_language_school_root" action="action_stationery_products" sequence="3"/>
->>>>>>> Stashed changes
 </odoo>

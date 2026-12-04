@@ -12,12 +12,7 @@
         'stock',
         'purchase',
         'hr',
-<<<<<<< Updated upstream
         'contacts',
-=======
-        'sale',
-        'stock',
->>>>>>> Stashed changes
         'language_master_data',
     ],
 
@@ -30,14 +25,11 @@
         'views/stationery_view.xml',
         'views/product_template_views.xml',
         'views/sale_order_views.xml',
-
+        'views/class_views.xml',
         'views/menu.xml',
         'views/student_views.xml',
-        'views/class_views.xml',
-        
         'views/hr_employee_views.xml',
         'data/employee_sync_data.xml',
-        
     ],
 
     'installable': True,

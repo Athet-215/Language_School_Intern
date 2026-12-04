@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Language List View -->
+    <record id="view_language_school_tree" model="ir.ui.view">
+        <field name="name">language.school.tree</field>
+        <field name="model">language.school</field>
+        <field name="arch" type="xml">
+            <tree string="Languages">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Language Form View -->
+    <record id="view_language_school_form" model="ir.ui.view">
+        <field name="name">language.school.form</field>
+        <field name="model">language.school</field>
+        <field name="arch" type="xml">
+            <form string="Language">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="active"/>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Language Action -->
+    <record id="action_language_school" model="ir.actions.act_window">
+        <field name="name">Languages</field>
+        <field name="res_model">language.school</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    
+</odoo>
