@@ -1,4 +1,3 @@
-
 from odoo import models, fields, api
 
 
@@ -16,10 +15,6 @@ class ProductTemplate(models.Model):
         domain="[('language_id', '=', language_id)]"
     )
 
-<<<<<<< Updated upstream
-=======
-
->>>>>>> Stashed changes
     book_id = fields.Char(
         string='Book ID',
         readonly=True,
@@ -36,16 +31,11 @@ class ProductTemplate(models.Model):
         store=True
     )
 
-
-<<<<<<< Updated upstream
-=======
-
     @api.depends('categ_id', 'categ_id.name')
     def _compute_is_stationery(self):
         for rec in self:
             rec.is_stationery = rec.categ_id.name == 'Stationery'
 
->>>>>>> Stashed changes
     @api.onchange('language_id')
     def _onchange_language_id(self):
         self.lvl_id = False
@@ -54,7 +44,6 @@ class ProductTemplate(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get('lvl_id') and not vals.get('book_id'):
-<<<<<<< Updated upstream
                 level = self.env['school.level'].browse(
                     vals['lvl_id']
                 )
@@ -63,8 +52,3 @@ class ProductTemplate(models.Model):
                 )
 
         return super().create(vals_list)
-=======
-                level = self.env['school.level'].browse(vals['lvl_id'])
-                vals['book_id'] = level._get_book_sequence().next_by_id()
-        return super().create(vals_list)
->>>>>>> Stashed changes

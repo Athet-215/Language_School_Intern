@@ -1,24 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Employee form for Language School > Employees ONLY.
-         It is a separate (primary) view, so Odoo's own Employees app keeps its original form. -->
+    <!-- Language School > Employees: its own form. Odoo's Employees app is not touched. -->
     <record id="view_language_employee_form" model="ir.ui.view">
         <field name="name">language.employee.form</field>
         <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_form"/>
-        <field name="mode">primary</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <xpath expr="//page[@name='public']/*[1]" position="before">
-                <group string="Employee's Work Information" name="school_work_info">
-                    <field name="employee_code"/>
-                    <field name="employee_type"/>
-                    <field name="join_date"/>
-                    <field name="branch_city_id" options="{'no_create': True}"/>
-                    <field name="station"/>
-                </group>
-            </xpath>
+            <form string="Employee">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="is_school_employee" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    <group>
+                        <group>
+                            <field name="name" string="Name"/>
+                            <field name="burmese_name"/>
+                            <field name="country_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="work_phone" string="Phone"/>
+                            <field name="work_email" string="Email"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Work Information" name="work_information">
+                            <group string="Employee's Work Information">
+                                <field name="employee_code"/>
+                                <field name="school_type" required="1"/>
+                                <field name="join_date"/>
+                                <field name="probation_period"/>
+                                <field name="confirmation_date"/>
+                                <field name="confirmation_done"/>
+                                <field name="service"/>
+                                <field name="disc_type"/>
+                                <field name="employment_type"/>
+                                <field name="job_title"/>
+                                <field name="position_level"/>
+                                <field name="job_function"/>
+                                <field name="branch_city_id" options="{'no_create': True}"/>
+                                <field name="company_id" options="{'no_create': True}"/>
+                                <field name="department_id" options="{'no_create': True}"/>
+                                <field name="employee_raa"/>
+                                <field name="section"/>
+                                <field name="station"/>
+                                <field name="work_location_id" string="Location"
+                                       options="{'no_create': True}"/>
+                                <field name="employer_number"/>
+                                <field name="job_description"/>
+                                <field name="employee_status"/>
+                                <field name="report_to_id" options="{'no_create': True}"/>
+                                <field name="gm_id" options="{'no_create': True}"/>
+                                <field name="is_gm"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
         </field>
     </record>
 
@@ -31,13 +75,12 @@
             <tree string="Employees">
                 <field name="employee_code"/>
                 <field name="name" string="Employee Name"/>
-                <field name="employee_type"/>
+                <field name="school_type"/>
                 <field name="branch_city_id"/>
-                <field name="work_phone"/>
-                <field name="work_email"/>
                 <field name="department_id"/>
                 <field name="job_title"/>
-                <field name="parent_id"/>
+                <field name="work_phone" string="Phone"/>
+                <field name="work_email" string="Email"/>
             </tree>
         </field>
     </record>
@@ -51,21 +94,21 @@
             <search string="Employees">
                 <field name="name" string="Employee Name"/>
                 <field name="employee_code"/>
-                <field name="work_email"/>
+                <field name="work_email" string="Email"/>
                 <field name="department_id"/>
                 <field name="branch_city_id"/>
                 <separator/>
                 <filter name="filter_students" string="Students"
-                        domain="[('employee_type', '=', 'student')]"/>
+                        domain="[('school_type', '=', 'student')]"/>
                 <filter name="filter_teachers" string="Teachers"
-                        domain="[('employee_type', '=', 'teacher')]"/>
+                        domain="[('school_type', '=', 'teacher')]"/>
                 <filter name="filter_staff" string="Staff"
-                        domain="[('employee_type', '=', 'staff')]"/>
+                        domain="[('school_type', '=', 'staff')]"/>
                 <separator/>
                 <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Group By">
-                    <filter name="group_employee_type" string="Type"
-                            context="{'group_by': 'employee_type'}"/>
+                    <filter name="group_school_type" string="Type"
+                            context="{'group_by': 'school_type'}"/>
                     <filter name="group_employee_branch" string="Branch (City)"
                             context="{'group_by': 'branch_city_id'}"/>
                     <filter name="group_employee_department" string="Department"
@@ -75,10 +118,13 @@
         </field>
     </record>
 
+    <!-- Only the employees created from Language School are listed -->
     <record id="action_language_employee" model="ir.actions.act_window">
         <field name="name">Employees</field>
         <field name="res_model">hr.employee</field>
         <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_school_employee', '=', True)]</field>
+        <field name="context">{'default_is_school_employee': True, 'default_school_type': 'staff'}</field>
         <field name="search_view_id" ref="view_language_employee_search"/>
     </record>
 

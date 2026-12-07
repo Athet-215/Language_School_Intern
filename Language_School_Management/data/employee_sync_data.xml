@@ -3,6 +3,8 @@
     <!-- Create an Employee for existing students / teachers that have none yet -->
     <function model="language.student" name="_backfill_employees"/>
     <function model="language.teacher" name="_backfill_employees"/>
-    <!-- Give an Employee ID (STU / TCH / STF) to every employee that has none yet -->
+    <!-- Move Student / Teacher / Staff out of Odoo's own employee_type field -->
+    <function model="hr.employee" name="_migrate_school_type"/>
+    <!-- Give an Employee ID (STU / TCH / STF) to Language School employees that have none yet -->
     <function model="hr.employee" name="_backfill_employee_codes"/>
 </odoo>

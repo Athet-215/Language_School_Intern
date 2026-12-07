@@ -64,7 +64,8 @@ class LanguageTeacher(models.Model):
         self.ensure_one()
         return {
             'name': self.name,
-            'employee_type': 'teacher',
+            'is_school_employee': True,
+            'school_type': 'teacher',
             'employee_code': self.teacher_code,
             'job_title': ', '.join(self.language_ids.mapped('name')) or False,
             'work_email': self.email,

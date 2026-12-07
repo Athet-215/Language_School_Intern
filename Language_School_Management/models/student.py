@@ -69,7 +69,8 @@ class LanguageStudent(models.Model):
         self.ensure_one()
         return {
             'name': self.name,
-            'employee_type': 'student',
+            'is_school_employee': True,
+            'school_type': 'student',
             'employee_code': self.student_code,
             'work_email': self.email,
             'mobile_phone': self.phone,
