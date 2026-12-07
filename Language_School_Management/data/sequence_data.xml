@@ -11,4 +11,22 @@
         <field name="prefix">TCH</field>
         <field name="padding">5</field>
     </record>
+    <record id="seq_hr_employee_staff" model="ir.sequence">
+        <field name="name">Staff ID</field>
+        <field name="code">hr.employee.staff</field>
+        <field name="prefix">STF</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_language_customer" model="ir.sequence">
+        <field name="name">Customer ID</field>
+        <field name="code">language.customer</field>
+        <field name="prefix">CUS</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_language_replacement" model="ir.sequence">
+        <field name="name">Replacement ID</field>
+        <field name="code">language.replacement</field>
+        <field name="prefix">REP</field>
+        <field name="padding">5</field>
+    </record>
 </odoo>

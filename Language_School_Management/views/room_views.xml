@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_language_room_tree" model="ir.ui.view">
+        <field name="name">language.room.tree</field>
+        <field name="model">language.room</field>
+        <field name="arch" type="xml">
+            <tree string="Rooms">
+                <field name="room_code"/>
+                <field name="name"/>
+                <field name="branch_city_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_room_form" model="ir.ui.view">
+        <field name="name">language.room.form</field>
+        <field name="model">language.room</field>
+        <field name="arch" type="xml">
+            <form string="Room">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="branch_city_id" options="{'no_create': True}"/>
+                            <field name="name" placeholder="e.g. Room A"/>
+                            <field name="room_code"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_language_room_search" model="ir.ui.view">
+        <field name="name">language.room.search</field>
+        <field name="model">language.room</field>
+        <field name="arch" type="xml">
+            <search string="Rooms">
+                <field name="room_code"/>
+                <field name="name"/>
+                <field name="branch_city_id"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_branch" string="Branch"
+                            context="{'group_by': 'branch_city_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_room" model="ir.actions.act_window">
+        <field name="name">Rooms</field>
+        <field name="res_model">language.room</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_language_room"
+              name="Room"
+              parent="menu_language_school_root"
+              action="action_language_room"
+              sequence="25"/>
+
+</odoo>

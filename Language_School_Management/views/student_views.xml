@@ -11,6 +11,7 @@
                 <field name="phone" />
                 <field name="email" />
                 <field name="nrc" />
+                <field name="customer_id" />
             </tree>
         </field>
     </record>
@@ -23,6 +24,8 @@
                 <field name="student_code" />
                 <field name="phone" />
                 <field name="nrc" />
+                <field name="customer_id" string="Customer" />
+                <field name="customer_email" string="Customer Email" />
             </search>
         </field>
     </record>
@@ -69,6 +72,7 @@
                             <field name="parent_email" />
                         </group>
                         <group>
+                            <field name="customer_id" />
                             <field name="active_class_ids" widget="many2many_tags" readonly="1"
                                 options="{'no_open': True}" />
                         </group>
@@ -92,6 +96,7 @@
                 <field name="name" />
                 <field name="phone" />
                 <field name="email" />
+                <field name="employment_type" />
                 <field name="language_ids" widget="many2many_tags" />
                 <field name="city_ids" widget="many2many_tags" />
             </tree>
@@ -115,12 +120,16 @@
                             <field name="employee_id" />
                             <field name="phone" />
                             <field name="email" />
-                            <field name="user_id" />
+                            <field name="employment_type" />
                         </group>
                         <group>
                             <field name="language_ids" widget="many2many_tags"
                                 options="{'no_create': True}" />
+                            <field name="level_ids" widget="many2many_tags"
+                                domain="[('language_id', 'in', language_ids)]"
+                                options="{'no_create': True}" />
                             <field name="city_ids" widget="many2many_tags"
+                                domain="[('is_branch', '=', True)]"
                                 options="{'no_create': True}" />
                         </group>
                     </group>
@@ -180,8 +189,8 @@
         </field>
     </record>
     <!--   Menus   -->
-    <menuitem id="menu_language_student" name="Students" parent="menu_language_school_root"
+    <!-- <menuitem id="menu_language_student" name="Students" parent="menu_language_school_root"
         action="action_language_student" sequence="10" />
     <menuitem id="menu_language_teacher" name="Teachers" parent="menu_language_school_root"
-        action="action_language_teacher" sequence="15" />
+        action="action_language_teacher" sequence="15" /> -->
 </odoo>

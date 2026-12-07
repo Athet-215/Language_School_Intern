@@ -1,43 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!--  Employee create/edit form: Type (Student / Teacher)  -->
-    <record id="hr_employee_form_view_school_type" model="ir.ui.view">
-        <field name="name">hr.employee.form.school.type</field>
+
+    <!-- Employee form for Language School > Employees ONLY.
+         It is a separate (primary) view, so Odoo's own Employees app keeps its original form. -->
+    <record id="view_language_employee_form" model="ir.ui.view">
+        <field name="name">language.employee.form</field>
         <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='department_id']" position="after">
-                <field name="employee_type" />
-            </xpath>
-        </field>
-    </record>
-    <!--  Employee list: show Type  -->
-    <record id="hr_employee_tree_view_school_type" model="ir.ui.view">
-        <field name="name">hr.employee.tree.school.type</field>
-        <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_tree" />
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='department_id']" position="after">
-                <field name="employee_type" />
-            </xpath>
-        </field>
-    </record>
-    <!--  Employee search: Students / Teachers filters and Group By Type  -->
-    <record id="hr_employee_search_view_school_type" model="ir.ui.view">
-        <field name="name">hr.employee.search.school.type</field>
-        <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_filter" />
-        <field name="arch" type="xml">
-            <xpath expr="//search" position="inside">
-                <separator />
-                <filter name="filter_students" string="Students"
-                    domain="[('employee_type', '=', 'student')]" />
-                <filter name="filter_teachers" string="Teachers"
-                    domain="[('employee_type', '=', 'teacher')]" />
-                <group expand="0" string="Group By">
-                    <filter name="group_employee_type" string="Type"
-                        context="{'group_by': 'employee_type'}" />
+            <xpath expr="//page[@name='public']/*[1]" position="before">
+                <group string="Employee's Work Information" name="school_work_info">
+                    <field name="employee_code"/>
+                    <field name="employee_type"/>
+                    <field name="join_date"/>
+                    <field name="branch_city_id" options="{'no_create': True}"/>
+                    <field name="station"/>
                 </group>
             </xpath>
         </field>
     </record>
+
+    <!-- Employee list -->
+    <record id="view_language_employee_tree" model="ir.ui.view">
+        <field name="name">language.employee.tree</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Employees">
+                <field name="employee_code"/>
+                <field name="name" string="Employee Name"/>
+                <field name="employee_type"/>
+                <field name="branch_city_id"/>
+                <field name="work_phone"/>
+                <field name="work_email"/>
+                <field name="department_id"/>
+                <field name="job_title"/>
+                <field name="parent_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Employee search -->
+    <record id="view_language_employee_search" model="ir.ui.view">
+        <field name="name">language.employee.search</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Employees">
+                <field name="name" string="Employee Name"/>
+                <field name="employee_code"/>
+                <field name="work_email"/>
+                <field name="department_id"/>
+                <field name="branch_city_id"/>
+                <separator/>
+                <filter name="filter_students" string="Students"
+                        domain="[('employee_type', '=', 'student')]"/>
+                <filter name="filter_teachers" string="Teachers"
+                        domain="[('employee_type', '=', 'teacher')]"/>
+                <filter name="filter_staff" string="Staff"
+                        domain="[('employee_type', '=', 'staff')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_employee_type" string="Type"
+                            context="{'group_by': 'employee_type'}"/>
+                    <filter name="group_employee_branch" string="Branch (City)"
+                            context="{'group_by': 'branch_city_id'}"/>
+                    <filter name="group_employee_department" string="Department"
+                            context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_employee" model="ir.actions.act_window">
+        <field name="name">Employees</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_language_employee_search"/>
+    </record>
+
+    <record id="action_language_employee_view_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_language_employee_tree"/>
+        <field name="act_window_id" ref="action_language_employee"/>
+    </record>
+
+    <record id="action_language_employee_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_language_employee_form"/>
+        <field name="act_window_id" ref="action_language_employee"/>
+    </record>
+
+    <menuitem id="menu_language_employee"
+              name="Employees"
+              parent="menu_language_school_root"
+              action="action_language_employee"
+              sequence="20"/>
+
 </odoo>

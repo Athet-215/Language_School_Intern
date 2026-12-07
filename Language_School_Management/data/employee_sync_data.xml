@@ -1,5 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!--  Create an Employee for existing students / teachers that have none yet  -->
-    <function model="language.student" name="_backfill_employees" />
-    <function model="language.teacher" name="_backfill_employees" />
+    <!-- Create an Employee for existing students / teachers that have none yet -->
+    <function model="language.student" name="_backfill_employees"/>
+    <function model="language.teacher" name="_backfill_employees"/>
+    <!-- Give an Employee ID (STU / TCH / STF) to every employee that has none yet -->
+    <function model="hr.employee" name="_backfill_employee_codes"/>
 </odoo>

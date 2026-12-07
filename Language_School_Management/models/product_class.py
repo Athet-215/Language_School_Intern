@@ -36,6 +36,9 @@ class ProductTemplate(models.Model):
     class_student_service_id = fields.Many2one('hr.employee', string='Student Service')
     class_city_id = fields.Many2one(
         'school.city', string='Branch (City)', domain=[('is_branch', '=', True)])
+
+    class_room_id = fields.Many2one('language.room', string='Room')
+
     class_start_date = fields.Date(string='Start Date')
     class_end_date = fields.Date(string='End Date')
     class_duration = fields.Char(
@@ -186,6 +189,14 @@ class ProductTemplate(models.Model):
                             '%(label)s dates overlap with %(code)s (%(start)s - %(end)s).',
                             label=label, code=other.class_code or other.name,
                             start=other.class_start_date, end=other.class_end_date))
+
+
+    @api.onchange('class_city_id')
+    def _onchange_class_city_id(self):
+        if self.class_room_id and self.class_room_id.branch_city_id != self.class_city_id:
+            self.class_room_id = False
+
+
 
     @api.onchange('class_language_id')
     def _onchange_class_language_id(self):

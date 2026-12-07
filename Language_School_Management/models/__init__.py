@@ -6,3 +6,6 @@ from . import teacher
 from . import enrollment
 from . import sale_order
 from . import hr_employee
+from . import customer
+from . import room
+from . import replacement

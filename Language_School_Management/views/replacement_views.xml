@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_language_replacement_tree" model="ir.ui.view">
+        <field name="name">language.replacement.tree</field>
+        <field name="model">language.replacement</field>
+        <field name="arch" type="xml">
+            <tree string="Replacements"
+                  decoration-info="state == 'confirmed'"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="class_id"/>
+                <field name="class_language_id"/>
+                <field name="branch_city_id"/>
+                <field name="original_teacher_id"/>
+                <field name="replacement_teacher_id"/>
+                <field name="employment_type"/>
+                <field name="hours" widget="float_time"/>
+                <field name="reason"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_replacement_form" model="ir.ui.view">
+        <field name="name">language.replacement.form</field>
+        <field name="model">language.replacement</field>
+        <field name="arch" type="xml">
+            <form string="Replacement">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="oe_highlight" states="draft"/>
+                    <button name="action_done" type="object" string="Mark as Done"
+                            class="oe_highlight" states="confirmed"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            states="draft,confirmed"/>
+                    <button name="action_draft" type="object" string="Reset to Draft"
+                            states="cancelled"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Class">
+                            <field name="class_id" options="{'no_create': True}"/>
+                            <field name="class_language_id"/>
+                            <field name="class_level_id"/>
+                            <field name="branch_city_id"/>
+                            <field name="date"/>
+                            <label for="time_from" string="Time"/>
+                            <div class="o_row">
+                                <field name="time_from" widget="float_time"/>
+                                <span>to</span>
+                                <field name="time_to" widget="float_time"/>
+                            </div>
+                            <field name="hours" widget="float_time"/>
+                        </group>
+                        <group string="Teachers">
+                            <field name="original_teacher_id" options="{'no_create': True}"/>
+                            <field name="replacement_teacher_id"
+                                   domain="[('language_ids', 'in', class_language_id), ('id', '!=', original_teacher_id)]"
+                                   options="{'no_create': True}"/>
+                            <field name="employment_type"/>
+                            <field name="reason"/>
+                        </group>
+                    </group>
+                    <separator string="Note"/>
+                    <field name="note" placeholder="Details about the absence / handover..."/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_language_replacement_search" model="ir.ui.view">
+        <field name="name">language.replacement.search</field>
+        <field name="model">language.replacement</field>
+        <field name="arch" type="xml">
+            <search string="Replacements">
+                <field name="name"/>
+                <field name="class_id"/>
+                <field name="original_teacher_id"/>
+                <field name="replacement_teacher_id"/>
+                <field name="branch_city_id"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_part_time" string="Part Time"
+                        domain="[('employment_type', '=', 'part_time')]"/>
+                <filter name="filter_full_time" string="Full Time"
+                        domain="[('employment_type', '=', 'full_time')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_replacement_teacher" string="Replacement Teacher"
+                            context="{'group_by': 'replacement_teacher_id'}"/>
+                    <filter name="group_original_teacher" string="Absent Teacher"
+                            context="{'group_by': 'original_teacher_id'}"/>
+                    <filter name="group_branch" string="Branch (City)"
+                            context="{'group_by': 'branch_city_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:month'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_replacement" model="ir.actions.act_window">
+        <field name="name">Replacements</field>
+        <field name="res_model">language.replacement</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_language_replacement"
+              name="Replacement"
+              parent="menu_language_school_root"
+              action="action_language_replacement"
+              sequence="30"/>
+
+</odoo>

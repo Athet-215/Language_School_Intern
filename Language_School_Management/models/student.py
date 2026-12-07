@@ -22,6 +22,9 @@ class LanguageStudent(models.Model):
     parent_phone = fields.Char(string="Parents' Phone Number")
     parent_email = fields.Char(string="Parents' Emails")
 
+    customer_id = fields.Many2one('language.customer', string='Related User', index=True)
+    customer_email = fields.Char(string='Customer Email', related='customer_id.email')
+
     employee_id = fields.Many2one(
         'hr.employee', string='Employee', readonly=True, copy=False, ondelete='restrict')
     enrollment_ids = fields.One2many('language.enrollment', 'student_id', string='Enrollments')
@@ -67,6 +70,7 @@ class LanguageStudent(models.Model):
         return {
             'name': self.name,
             'employee_type': 'student',
+            'employee_code': self.student_code,
             'work_email': self.email,
             'mobile_phone': self.phone,
         }
