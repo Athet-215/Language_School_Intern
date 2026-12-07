@@ -25,8 +25,8 @@
         'views/purchase_order.xml',
         'views/stationery_view.xml',
         'views/product_template_views.xml',
-<<<<<<< Updated upstream
-        'views/sale_order_views.xml',
+        'views/sales_order_view.xml',
+        'views/stock_picking_views.xml',
         'views/class_views.xml',
         'views/student_views.xml',
         'views/hr_employee_views.xml',
@@ -35,15 +35,6 @@
         'views/menu.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',
-=======
-        'views/sales_order_view.xml',
-        'views/stock_picking_views.xml',
-        'views/student_views.xml',
-        'views/class_views.xml',
-        'views/menu.xml',
-
-        
->>>>>>> Stashed changes
     ],
 
     'installable': True,
