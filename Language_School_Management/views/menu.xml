@@ -29,7 +29,19 @@
         sequence="3"
     />
 
+<<<<<<< Updated upstream
     <!-- Class -->
+=======
+    <menuitem
+    id="menu_language_school_transfers"
+    name="Transfers"
+    parent="menu_language_school_root"
+    action="action_language_school_transfers"
+    sequence="4"/>
+
+    
+<!-- Class -->
+>>>>>>> Stashed changes
     <menuitem
         id="menu_language_school_class"
         name="Class"

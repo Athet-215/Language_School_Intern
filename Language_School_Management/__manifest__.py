@@ -6,13 +6,14 @@
 
     'depends': [
         'base',
+        'sale',
+        'sale_management',
         'mail',
         'product',
-        'sale',
         'stock',
         'purchase',
         'hr',
-        'contacts',
+        # 'contacts',
         'language_master_data',
     ],
 
@@ -24,6 +25,7 @@
         'views/purchase_order.xml',
         'views/stationery_view.xml',
         'views/product_template_views.xml',
+<<<<<<< Updated upstream
         'views/sale_order_views.xml',
         'views/class_views.xml',
         'views/student_views.xml',
@@ -33,6 +35,15 @@
         'views/menu.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',
+=======
+        'views/sales_order_view.xml',
+        'views/stock_picking_views.xml',
+        'views/student_views.xml',
+        'views/class_views.xml',
+        'views/menu.xml',
+
+        
+>>>>>>> Stashed changes
     ],
 
     'installable': True,

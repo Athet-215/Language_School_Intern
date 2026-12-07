@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Language School သီးသန့် Transfer form (Inventory ရဲ့ original ကို မထိပါ) -->
+    <record id="view_picking_form_language_school" model="ir.ui.view">
+        <field name="name">stock.picking.form.language.school</field>
+        <field name="model">stock.picking</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Contact: Create မပေါ်စေ။ ပြင်ချင်တာတွေ ဒီအောက်မှာ ထပ်ထည့်ပါ -->
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_quick_create': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_language_school_transfers" model="ir.actions.act_window">
+        <field name="name">Transfers</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_language_school_transfers_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="stock.vpicktree"/>
+        <field name="act_window_id" ref="action_language_school_transfers"/>
+    </record>
+
+    <record id="action_language_school_transfers_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_picking_form_language_school"/>
+        <field name="act_window_id" ref="action_language_school_transfers"/>
+    </record>
+
+</odoo>

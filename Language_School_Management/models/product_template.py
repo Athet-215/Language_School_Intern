@@ -1,4 +1,7 @@
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
 from odoo import models, fields, api
 
 
@@ -38,11 +41,27 @@ class ProductTemplate(models.Model):
 
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 =======
+=======
+    @api.onchange('language_id')
+    def _onchange_language_id(self):
+        self.lvl_id = False
 
-    @api.depends('categ_id', 'categ_id.name')
-    def _compute_is_stationery(self):
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('lvl_id') and not vals.get('book_id'):
+                level = self.env['school.level'].browse(vals['lvl_id'])
+                vals['book_id'] = level._get_book_sequence().next_by_id()
+        return super().create(vals_list)
+>>>>>>> Stashed changes
+
+    def write(self, vals):
+        if 'lvl_id' not in vals:
+            return super().write(vals)
         for rec in self:
+<<<<<<< Updated upstream
             rec.is_stationery = rec.categ_id.name == 'Stationery'
 
 >>>>>>> Stashed changes
@@ -67,4 +86,15 @@ class ProductTemplate(models.Model):
                 level = self.env['school.level'].browse(vals['lvl_id'])
                 vals['book_id'] = level._get_book_sequence().next_by_id()
         return super().create(vals_list)
+>>>>>>> Stashed changes
+=======
+            rec_vals = dict(vals)
+            new_level_id = vals.get('lvl_id')
+            if new_level_id and rec.lvl_id.id != new_level_id:
+                level = self.env['school.level'].browse(new_level_id)
+                rec_vals['book_id'] = level._get_book_sequence().next_by_id()
+            elif not new_level_id:
+                rec_vals['book_id'] = False
+            super(ProductTemplate, rec).write(rec_vals)
+        return True
 >>>>>>> Stashed changes

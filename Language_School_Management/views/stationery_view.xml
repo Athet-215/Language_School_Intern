@@ -1,49 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
+    <!-- Stationery Search View (ပြင် ၁: ရွှေ့ထားတယ်၊ mode primary ထည့်ထားတယ်) -->
+    <record id="view_product_template_search_stationery" model="ir.ui.view">
+        <field name="name">product.template.search.stationery</field>
+        <field name="model">product.template</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+
+            <!-- Search box မှာ ရိုက်တာနဲ့ Name/Language/Level/Book/Category အားလုံးမှာ ရှာမယ် -->
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="filter_domain">
+                    [
+                        '|', '|', '|', '|', '|', '|',
+                        ('name', 'ilike', self),
+                        ('default_code', 'ilike', self),
+                        ('barcode', 'ilike', self),
+                        ('language_id', 'ilike', self),
+                        ('lvl_id', 'ilike', self),
+                        ('book_id', 'ilike', self),
+                        ('categ_id.name', 'ilike', self)
+                    ]
+                </attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="language_id" filter_domain="[('language_id', 'ilike', self)]"/>
+                <field name="lvl_id" filter_domain="[('lvl_id', 'ilike', self)]"/>
+                <field name="book_id"/>
+            </xpath>
+
+        </field>
+    </record>
+
     <!-- Stationery Action -->
     <record id="action_stationery_products" model="ir.actions.act_window">
         <field name="name">Stationery</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">kanban,tree,form</field>
 
+        <!-- ပြင် ၁: Search view ကို ချိတ်တယ် -->
+        <field name="search_view_id" ref="view_product_template_search_stationery"/>
+
+        <!-- ပြင် ၃: Uniform category ပါ ထည့်တယ် -->
         <field name="domain"
-               eval="[('categ_id', '=', ref('Language_School_Management.product_category_stationery'))]"/>
+               eval="[
+                   '|',
+                   ('categ_id', '=', ref('Language_School_Management.product_category_stationery')),
+                   ('categ_id.name', 'ilike', 'Uniform')
+               ]"/>
 
         <field name="context"
                eval="{
                    'default_categ_id': ref('Language_School_Management.product_category_stationery'),
+                   'default_type': 'product',
                    'default_detailed_type': 'product',
                    'default_use_custom_form': True
                }"/>
-    </record>
-
-    <!-- Stationery Search View -->
-    <record id="view_product_template_search_stationery" model="ir.ui.view">
-        <field name="name">product.template.search.stationery</field>
-        <field name="model">product.template</field>
-        <field name="inherit_id" ref="product.product_template_search_view"/>
-        <field name="arch" type="xml">
-
-            <xpath expr="//field[@name='name']" position="after">
-                <field name="language_id"/>
-                <field name="lvl_id"/>
-                <field name="book_id"/>
-            </xpath>
-
-            <xpath expr="//filter[@name='categ_id']" position="after">
-
-                <filter string="Language"
-                        name="group_language"
-                        context="{'group_by': 'language_id'}"/>
-
-                <filter string="Level"
-                        name="group_level"
-                        context="{'group_by': 'lvl_id'}"/>
-
-            </xpath>
-
-        </field>
     </record>
 
 </odoo>
