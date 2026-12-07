@@ -24,7 +24,6 @@
         'views/purchase_order.xml',
         'views/stationery_view.xml',
         'views/product_template_views.xml',
-        'views/sale_order_views.xml',
         'views/class_views.xml',
         'views/student_views.xml',
         'views/hr_employee_views.xml',

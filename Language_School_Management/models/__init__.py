@@ -4,7 +4,6 @@ from . import product_class
 from . import student
 from . import teacher
 from . import enrollment
-from . import sale_order
 from . import hr_employee
 from . import customer
 from . import room
