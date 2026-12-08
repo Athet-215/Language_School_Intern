@@ -5,12 +5,16 @@
     <record id="view_language_employee_form" model="ir.ui.view">
         <field name="name">language.employee.form</field>
         <field name="model">hr.employee</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" eval="False"/>
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <form string="Employee">
                 <sheet>
                     <field name="active" invisible="1"/>
                     <field name="is_school_employee" invisible="1"/>
+                    <!-- needed by the domain of Location (work_location_id) -->
+                    <field name="address_id" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             attrs="{'invisible': [('active', '=', True)]}"/>
                     <field name="image_1920" widget="image" class="oe_avatar"
@@ -89,6 +93,8 @@
     <record id="view_language_employee_tree" model="ir.ui.view">
         <field name="name">language.employee.tree</field>
         <field name="model">hr.employee</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" eval="False"/>
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <tree string="Employees">
@@ -108,6 +114,8 @@
     <record id="view_language_employee_search" model="ir.ui.view">
         <field name="name">language.employee.search</field>
         <field name="model">hr.employee</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" eval="False"/>
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <search string="Employees">

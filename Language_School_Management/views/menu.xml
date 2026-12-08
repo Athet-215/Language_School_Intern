@@ -93,10 +93,6 @@
         action="action_language_customer"
         sequence="3"/>
 
-    <menuitem id="menu_language_employee"
-              name="Employees"
-              parent="menu_language_school_root"
-              action="action_language_employee"
-              sequence="20"/>
+    
 
 </odoo>
