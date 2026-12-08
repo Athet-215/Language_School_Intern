@@ -41,11 +41,13 @@ class LanguageReplacement(models.Model):
     hours = fields.Float(string='Hours', compute='_compute_hours', store=True)
 
     original_teacher_id = fields.Many2one(
-        'language.teacher', string='Absent Teacher', required=True, tracking=True)
+        'res.partner', string='Absent Teacher', required=True, tracking=True,
+        domain=[('is_teacher', '=', True)])
     replacement_teacher_id = fields.Many2one(
-        'language.teacher', string='Replacement Teacher', required=True, tracking=True)
+        'res.partner', string='Replacement Teacher', required=True, tracking=True,
+        domain=[('is_teacher', '=', True)])
     employment_type = fields.Selection(
-        related='replacement_teacher_id.employment_type',
+        related='replacement_teacher_id.teacher_employment_type',
         string='Employment Type', store=True)
 
     reason = fields.Selection([

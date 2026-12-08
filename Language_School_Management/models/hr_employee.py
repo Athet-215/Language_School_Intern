@@ -105,14 +105,12 @@ class HrEmployee(models.Model):
     def _backfill_employee_codes(self):
         """Flag the employees that belong to a Student / Teacher and give an Employee ID
         to Language School employees that have none. Other employees are not touched."""
-        students = self.env['language.student'].search([('employee_id', '!=', False)])
-        teachers = self.env['language.teacher'].with_context(active_test=False).search(
-            [('employee_id', '!=', False)])
+        partners = self.env['res.partner'].with_context(active_test=False).search(
+            [('school_employee_id', '!=', False)])
         codes = {}
-        for student in students:
-            codes[student.employee_id.id] = student.student_code
-        for teacher in teachers:
-            codes[teacher.employee_id.id] = teacher.teacher_code
+        for partner in partners:
+            code = partner.teacher_code if partner.is_teacher else partner.student_code
+            codes[partner.school_employee_id.id] = code
         linked = self.with_context(active_test=False).browse(list(codes))
         for emp in linked.filtered(lambda e: not e.is_school_employee):
             emp.is_school_employee = True
@@ -127,10 +125,11 @@ class HrEmployee(models.Model):
         Odoo's own employee_type field. Moves the value into school_type and gives
         employee_type back its normal value ('employee'). Safe to run again."""
         cr = self.env.cr
-        student_ids = tuple(self.env['language.student'].search(
-            [('employee_id', '!=', False)]).mapped('employee_id').ids) or (0,)
-        teacher_ids = tuple(self.env['language.teacher'].with_context(active_test=False).search(
-            [('employee_id', '!=', False)]).mapped('employee_id').ids) or (0,)
+        partners = self.env['res.partner'].with_context(active_test=False).search(
+            [('school_employee_id', '!=', False)])
+        teacher_ids = tuple(partners.filtered('is_teacher').mapped('school_employee_id').ids) or (0,)
+        student_ids = tuple(partners.filtered(
+            lambda p: p.is_student and not p.is_teacher).mapped('school_employee_id').ids) or (0,)
         # employees that belong to a student / teacher
         cr.execute("""
             UPDATE hr_employee

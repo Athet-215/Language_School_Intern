@@ -32,7 +32,8 @@ class ProductTemplate(models.Model):
     class_language_id = fields.Many2one('school.language', string='Language')
     class_level_id = fields.Many2one('school.level', string='Level')
     class_intake_id = fields.Many2one('school.intake', string='Intake')
-    class_teacher_id = fields.Many2one('language.teacher', string='Teacher')
+    class_teacher_id = fields.Many2one(
+        'res.partner', string='Teacher', domain=[('is_teacher', '=', True)])
     class_student_service_id = fields.Many2one('hr.employee', string='Student Service')
     class_city_id = fields.Many2one(
         'school.city', string='Branch (City)', domain=[('is_branch', '=', True)])
@@ -281,8 +282,12 @@ class ProductTemplate(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'name': 'Student Data',
-            'res_model': 'language.student',
+            'res_model': 'res.partner',
             'view_mode': 'tree,form',
+            'views': [
+                (self.env.ref('Language_School_Management.view_language_student_tree').id, 'tree'),
+                (self.env.ref('Language_School_Management.view_language_partner_form').id, 'form'),
+            ],
             'domain': [('id', 'in', students.ids)],
-            'context': {'enroll_class_id': self.id},
+            'context': {'enroll_class_id': self.id, 'default_is_student': True},
         }

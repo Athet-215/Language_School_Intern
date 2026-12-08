@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================= -->
+    <!-- Custom Sale Order Form                    -->
+    <!-- ========================================= -->
+
+    <record id="view_order_form_student_info" model="ir.ui.view">
+
+        <field name="name">sale.order.form.student.info</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+
+        <field name="arch" type="xml">
+
+            <!-- ================================= -->
+            <!-- Original Form Toggle              -->
+            <!-- Under Quotation Template          -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='sale_order_template_id']"
+                   position="after">
+
+                <field name="use_custom_form"
+                       string="Custom Sale Form"
+                       widget="boolean_toggle"
+                       attrs="{'invisible': [('use_custom_form', '=', True)]}"/>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Hide Quotation Template           -->
+            <!-- Custom Form ON                   -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='sale_order_template_id']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {'invisible': [('use_custom_form', '=', True)]}
+                </attribute>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Customer Information              -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='partner_id']"
+                   position="before">
+
+                <separator string="Customer"
+                           colspan="2"
+                           attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+            </xpath>
+
+
+            <xpath expr="//field[@name='partner_id']"
+       position="attributes">
+
+                <attribute name="options">
+                    {
+                        'always_reload': True,
+                        'no_create_edit': True,
+                        'no_open': True
+                    }
+                </attribute>
+
+            </xpath>
+
+
+            <xpath expr="//field[@name='partner_id']"
+                   position="after">
+
+                <field name="customer_email"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+                <field name="customer_phone"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+                <field name="branch_id"
+                       options="{
+                           'no_create': True,
+                           'no_quick_create': True,
+                           'no_create_edit': True,
+                           'no_open': True
+                       }"
+                       attrs="{
+                           'invisible': [('use_custom_form', '=', False)],
+                           'required': [('use_custom_form', '=', True)],
+                           'readonly': [('state', 'not in', ['draft', 'sent'])]
+                       }"/>
+
+                <field name="order_currency_id"
+                       options="{
+                           'no_create': True,
+                           'no_quick_create': True,
+                           'no_create_edit': True,
+                           'no_open': True
+                       }"
+                       attrs="{
+                           'invisible': [('use_custom_form', '=', False)],
+                           'readonly': [('state', 'not in', ['draft', 'sent'])]
+                       }"/>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Custom Form Toggle                -->
+            <!-- Under Currency                    -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='order_currency_id']"
+                   position="after">
+
+                <field name="use_custom_form"
+                       string="Custom Sale Form"
+                       widget="boolean_toggle"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Student Information               -->
+            <!-- ================================= -->
+
+            <xpath expr="//group[@name='order_details']"
+                   position="inside">
+
+                <separator string="Student"
+                           colspan="2"
+                           attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+                <field name="student_id"
+                       options="{
+                           'no_create': True,
+                           'no_quick_create': True,
+                           'no_create_edit': True
+                       }"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+                <field name="student_code"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+                <!-- <field name="student_name"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/> -->
+
+                <field name="student_email"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+                <field name="student_phone"
+                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Expiration                        -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='validity_date']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {
+                        'invisible': [
+                            '|',
+                            ('state', 'in', ['sale', 'done']),
+                            ('use_custom_form', '=', True)
+                        ]
+                    }
+                </attribute>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Quotation Date / Order Date       -->
+            <!-- ================================= -->
+
+            <xpath expr="(//div[label[@for='date_order']])[1]"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {
+                        'invisible': [
+                            '|',
+                            ('state', 'in', ['sale', 'done', 'cancel']),
+                            ('use_custom_form', '=', True)
+                        ]
+                    }
+                </attribute>
+
+            </xpath>
+
+
+            <xpath expr="(//div[label[@for='date_order']])[2]"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {
+                        'invisible': [
+                            '|',
+                            ('state', 'in', ['draft', 'sent']),
+                            ('use_custom_form', '=', True)
+                        ]
+                    }
+                </attribute>
+
+            </xpath>
+
+
+            <xpath expr="(//field[@name='date_order'])[1]"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {
+                        'invisible': [
+                            '|',
+                            ('state', 'in', ['sale', 'done', 'cancel']),
+                            ('use_custom_form', '=', True)
+                        ]
+                    }
+                </attribute>
+
+            </xpath>
+
+
+            <xpath expr="(//field[@name='date_order'])[2]"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {
+                        'required': [('state', 'in', ['sale', 'done'])],
+                        'invisible': [
+                            '|',
+                            ('state', 'in', ['draft', 'sent']),
+                            ('use_custom_form', '=', True)
+                        ]
+                    }
+                </attribute>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Pricelist                         -->
+            <!-- ================================= -->
+
+            <xpath expr="//label[@for='pricelist_id']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {'invisible': [('use_custom_form', '=', True)]}
+                </attribute>
+
+            </xpath>
+
+
+            <xpath expr="//field[@name='pricelist_id']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {
+                        'readonly': [('state', 'in', ['sale', 'done', 'cancel'])],
+                        'invisible': [('use_custom_form', '=', True)]
+                    }
+                </attribute>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Payment Terms                     -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='payment_term_id']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {'invisible': [('use_custom_form', '=', True)]}
+                </attribute>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Order Line Product                -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_id']"
+                   position="attributes">
+
+                <attribute name="options">
+                    {
+                        'no_open': True,
+                        'no_create': True,
+                        'no_quick_create': True,
+                        'no_create_edit': True
+                    }
+                </attribute>
+
+                <attribute name="domain">
+                    [
+                        ('sale_ok', '=', True),
+                        '|', '|',
+                        ('is_stationery', '=', True),
+                        ('categ_id.name', '=', 'Class'),
+                        ('categ_id.name', 'ilike', 'Uniform')
+                    ]
+                </attribute>
+
+            </xpath>
+
+
+            <!-- ================================= -->
+            <!-- Order Line Taxes                  -->
+            <!-- ================================= -->
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='tax_id']"
+                   position="attributes">
+
+                <attribute name="attrs">
+                    {
+                        'readonly': [('qty_invoiced', '>', 0)],
+                        'column_invisible': [
+                            ('parent.use_custom_form', '=', True)
+                        ]
+                    }
+                </attribute>
+
+            </xpath>
+
+
+        </field>
+    </record>
+
+
+    <!-- ========================================= -->
+    <!-- Sales Order Action                        -->
+    <!-- ========================================= -->
+
+    <record id="action_language_school_sale_order"
+            model="ir.actions.act_window">
+
+        <field name="name">Sales Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new sale order
+            </p>
+        </field>
+
+    </record>
+
+
+    <!-- ========================================= -->
+    <!-- Sales Order Tree View                     -->
+    <!-- ========================================= -->
+
+    <record id="action_language_school_sale_order_tree"
+            model="ir.actions.act_window.view">
+
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="sale.view_order_tree"/>
+        <field name="act_window_id"
+               ref="action_language_school_sale_order"/>
+
+    </record>
+
+
+    <!-- ========================================= -->
+    <!-- Sales Order Form View                     -->
+    <!-- ========================================= -->
+
+    <record id="action_language_school_sale_order_form"
+            model="ir.actions.act_window.view">
+
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_order_form_student_info"/>
+        <field name="act_window_id"
+               ref="action_language_school_sale_order"/>
+
+    </record>
+
+</odoo>

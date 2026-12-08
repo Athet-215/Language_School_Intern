@@ -7,7 +7,9 @@ class LanguageEnrollment(models.Model):
     _description = 'Enrollment (Joined Class)'
     _order = 'id desc'
 
-    student_id = fields.Many2one('language.student', string='Student', required=True, ondelete='cascade')
+    student_id = fields.Many2one(
+        'res.partner', string='Student', required=True, ondelete='cascade',
+        domain=[('is_student', '=', True)])
     class_id = fields.Many2one(
         'product.template', string='Class', required=True,
         domain=[('is_class', '=', True)], ondelete='restrict')

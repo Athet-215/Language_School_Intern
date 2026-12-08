@@ -1,8 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_language_student_user,language.student.user,model_language_student,base.group_user,1,1,1,1
-access_language_teacher_user,language.teacher.user,model_language_teacher,base.group_user,1,1,1,1
 access_language_enrollment_user,language.enrollment.user,model_language_enrollment,base.group_user,1,1,1,1
-
-access_language_customer_user,language.customer.user,model_language_customer,base.group_user,1,1,1,1
 access_language_room_user,language.room.user,model_language_room,base.group_user,1,1,1,1
 access_language_replacement_user,language.replacement.user,model_language_replacement,base.group_user,1,1,1,1

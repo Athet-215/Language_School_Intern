@@ -31,7 +31,7 @@ class ProductTemplate(models.Model):
         store=True
     )
 
-    @api.depends('categ_id', 'categ_id.name')
+    @api.depends('categ_id')
     def _compute_is_stationery(self):
         for rec in self:
             rec.is_stationery = rec.categ_id.name == 'Stationery'
@@ -44,11 +44,20 @@ class ProductTemplate(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get('lvl_id') and not vals.get('book_id'):
-                level = self.env['school.level'].browse(
-                    vals['lvl_id']
-                )
-                vals['book_id'] = (
-                    level._get_book_sequence().next_by_id()
-                )
-
+                level = self.env['school.level'].browse(vals['lvl_id'])
+                vals['book_id'] = level._get_book_sequence().next_by_id()
         return super().create(vals_list)
+
+    def write(self, vals):
+        if 'lvl_id' not in vals:
+            return super().write(vals)
+        for rec in self:
+            rec_vals = dict(vals)
+            new_level_id = vals.get('lvl_id')
+            if new_level_id and rec.lvl_id.id != new_level_id:
+                level = self.env['school.level'].browse(new_level_id)
+                rec_vals['book_id'] = level._get_book_sequence().next_by_id()
+            elif not new_level_id:
+                rec_vals['book_id'] = False
+            super(ProductTemplate, rec).write(rec_vals)
+        return True

@@ -12,7 +12,7 @@ class LanguageAttendance(models.Model):
     employee_id = fields.Many2one(
         'hr.employee', string='Employee Name', required=True, index=True, tracking=True)
     employee_type = fields.Selection(
-        related='employee_id.employee_type', string='Type', store=True)
+        related='employee_id.school_type', string='Type', store=True)
     employee_code = fields.Char(
         string='Employee ID', compute='_compute_employee_code', store=True)
     job_title = fields.Char(string='Job Title', compute='_compute_job_title')
@@ -35,14 +35,10 @@ class LanguageAttendance(models.Model):
     def _get_people(self):
         """Return ({employee_id: student}, {employee_id: teacher}) for these records."""
         employee_ids = self.mapped('employee_id').ids
-        students = {
-            s.employee_id.id: s for s in self.env['language.student'].search(
-                [('employee_id', 'in', employee_ids)])
-        }
-        teachers = {
-            t.employee_id.id: t for t in self.env['language.teacher'].with_context(
-                active_test=False).search([('employee_id', 'in', employee_ids)])
-        }
+        partners = self.env['res.partner'].with_context(active_test=False).search(
+            [('school_employee_id', 'in', employee_ids)])
+        students = {p.school_employee_id.id: p for p in partners if p.is_student}
+        teachers = {p.school_employee_id.id: p for p in partners if p.is_teacher}
         return students, teachers
 
     @api.depends('employee_id')
@@ -63,7 +59,7 @@ class LanguageAttendance(models.Model):
         _students, teachers = self._get_people()
         for rec in self:
             teacher = teachers.get(rec.employee_id.id)
-            rec.job_title = ', '.join(teacher.language_ids.mapped('name')) if teacher else False
+            rec.job_title = ', '.join(teacher.teacher_language_ids.mapped('name')) if teacher else False
 
     @api.depends('employee_id')
     def _compute_branch_city(self):

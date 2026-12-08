@@ -65,7 +65,7 @@
                         <group string="Teachers">
                             <field name="original_teacher_id" options="{'no_create': True}"/>
                             <field name="replacement_teacher_id"
-                                   domain="[('language_ids', 'in', class_language_id), ('id', '!=', original_teacher_id)]"
+                                   domain="[('is_teacher', '=', True), ('teacher_language_ids', 'in', class_language_id), ('id', '!=', original_teacher_id)]"
                                    options="{'no_create': True}"/>
                             <field name="employment_type"/>
                             <field name="reason"/>

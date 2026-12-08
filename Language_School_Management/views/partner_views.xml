@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ================= One form for Student / Teacher / Customer ================= -->
+    <record id="view_language_partner_form" model="ir.ui.view">
+        <field name="name">language.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Partner">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_enrollments" type="object"
+                                class="oe_stat_button" icon="fa-graduation-cap"
+                                attrs="{'invisible': ['|', ('is_student', '=', False), ('id', '=', False)]}">
+                            <field name="enrollment_count" widget="statinfo" string="Joined Class"/>
+                        </button>
+                        <button name="action_view_students" type="object"
+                                class="oe_stat_button" icon="fa-users"
+                                attrs="{'invisible': ['|', ('is_customer', '=', False), ('id', '=', False)]}">
+                            <field name="student_count" widget="statinfo" string="Students"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Name"/>
+                        <h1>
+                            <field name="name" placeholder="Name" required="1"/>
+                        </h1>
+                    </div>
+
+                    <!-- the 3 toggles: the form shows the fields of the toggles that are on -->
+                    <div class="o_row mb-3">
+                        <field name="is_student" widget="boolean_toggle"/>
+                        <label for="is_student" string="Student"/>
+                        <field name="is_teacher" widget="boolean_toggle" class="ml-4"/>
+                        <label for="is_teacher" string="Teacher"/>
+                        <field name="is_customer" widget="boolean_toggle" class="ml-4"/>
+                        <label for="is_customer" string="Customer"/>
+                    </div>
+
+                    <group>
+                        <group string="General">
+                            <field name="student_code"
+                                   attrs="{'invisible': [('is_student', '=', False)]}"/>
+                            <field name="teacher_code"
+                                   attrs="{'invisible': [('is_teacher', '=', False)]}"/>
+                            <field name="customer_code"
+                                   attrs="{'invisible': [('is_customer', '=', False)]}"/>
+                            <field name="school_employee_id"
+                                   attrs="{'invisible': [('school_employee_id', '=', False)]}"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                        </group>
+
+                        <!-- Student / Customer -->
+                        <group string="Personal"
+                               attrs="{'invisible': [('is_student', '=', False), ('is_customer', '=', False)]}">
+                            <field name="dob"/>
+                            <label for="nrc_code_id" string="NRC"/>
+                            <div class="o_row">
+                                <field name="nrc_code_id" placeholder="No."
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <span>/</span>
+                                <field name="nrc_township_code_id" placeholder="Township"
+                                       domain="[('nrc_code_id', '=', nrc_code_id)]"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="nrc_type_id" placeholder="Type"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="nrc_number" placeholder="123456"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <group attrs="{'invisible': [('is_student', '=', False), ('is_customer', '=', False)]}">
+                        <group string="Parents">
+                            <field name="father_name"/>
+                            <field name="parent_phone"/>
+                            <field name="parent_email"/>
+                        </group>
+
+                        <!-- Student only -->
+                        <group string="Student" attrs="{'invisible': [('is_student', '=', False)]}">
+                            <field name="student_customer_id"
+                                   options="{'no_create': True}"/>
+                            <field name="active_class_ids" widget="many2many_tags" readonly="1"
+                                   options="{'no_open': True}"/>
+                        </group>
+                    </group>
+
+                    <!-- Teacher only -->
+                    <group string="Teacher" attrs="{'invisible': [('is_teacher', '=', False)]}">
+                        <group>
+                            <field name="teacher_employment_type"
+                                   attrs="{'required': [('is_teacher', '=', True)]}"/>
+                            <field name="teacher_city_ids" widget="many2many_tags"
+                                   domain="[('is_branch', '=', True)]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="teacher_language_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="teacher_level_ids" widget="many2many_tags"
+                                   domain="[('language_id', 'in', teacher_language_ids)]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <!-- Customer only -->
+                    <div attrs="{'invisible': [('is_customer', '=', False)]}">
+                        <separator string="Students"/>
+                        <field name="student_ids" readonly="1">
+                            <tree>
+                                <field name="student_code"/>
+                                <field name="name"/>
+                                <field name="phone"/>
+                            </tree>
+                        </field>
+                    </div>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= Student ================= -->
+    <record id="view_language_student_tree" model="ir.ui.view">
+        <field name="name">language.student.tree</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Students">
+                <field name="student_code"/>
+                <field name="name"/>
+                <field name="dob"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="nrc"/>
+                <field name="student_customer_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_student_search" model="ir.ui.view">
+        <field name="name">language.student.search</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Students">
+                <field name="name"/>
+                <field name="student_code"/>
+                <field name="phone"/>
+                <field name="nrc"/>
+                <field name="student_customer_id" string="Customer"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_student', '=', True)]</field>
+        <field name="context">{'default_is_student': True}</field>
+        <field name="search_view_id" ref="view_language_student_search"/>
+    </record>
+    <record id="action_language_student_view_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_language_student_tree"/>
+        <field name="act_window_id" ref="action_language_student"/>
+    </record>
+    <record id="action_language_student_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_language_partner_form"/>
+        <field name="act_window_id" ref="action_language_student"/>
+    </record>
+
+    <!-- ================= Teacher ================= -->
+    <record id="view_language_teacher_tree" model="ir.ui.view">
+        <field name="name">language.teacher.tree</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Teachers">
+                <field name="teacher_code"/>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="teacher_employment_type"/>
+                <field name="teacher_language_ids" widget="many2many_tags"/>
+                <field name="teacher_city_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_search" model="ir.ui.view">
+        <field name="name">language.teacher.search</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Teachers">
+                <field name="name"/>
+                <field name="teacher_code"/>
+                <field name="phone"/>
+                <field name="teacher_language_ids"/>
+                <separator/>
+                <filter name="filter_full_time" string="Full Time"
+                        domain="[('teacher_employment_type', '=', 'full_time')]"/>
+                <filter name="filter_part_time" string="Part Time"
+                        domain="[('teacher_employment_type', '=', 'part_time')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_teacher" model="ir.actions.act_window">
+        <field name="name">Teachers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_teacher', '=', True)]</field>
+        <field name="context">{'default_is_teacher': True}</field>
+        <field name="search_view_id" ref="view_language_teacher_search"/>
+    </record>
+    <record id="action_language_teacher_view_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_language_teacher_tree"/>
+        <field name="act_window_id" ref="action_language_teacher"/>
+    </record>
+    <record id="action_language_teacher_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_language_partner_form"/>
+        <field name="act_window_id" ref="action_language_teacher"/>
+    </record>
+
+    <!-- ================= Customer ================= -->
+    <record id="view_language_customer_tree" model="ir.ui.view">
+        <field name="name">language.customer.tree</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Customers">
+                <field name="customer_code"/>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="nrc"/>
+                <field name="student_names"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_customer_search" model="ir.ui.view">
+        <field name="name">language.customer.search</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Customers">
+                <field name="name"/>
+                <field name="customer_code" string="Customer ID"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="nrc"/>
+                <field name="student_ids" string="Student ID / Name"
+                       filter_domain="['|', ('student_ids.student_code', 'ilike', self), ('student_ids.name', 'ilike', self)]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_customer" model="ir.actions.act_window">
+        <field name="name">Customers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_customer', '=', True)]</field>
+        <field name="context">{'default_is_customer': True}</field>
+        <field name="search_view_id" ref="view_language_customer_search"/>
+    </record>
+    <record id="action_language_customer_view_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_language_customer_tree"/>
+        <field name="act_window_id" ref="action_language_customer"/>
+    </record>
+    <record id="action_language_customer_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_language_partner_form"/>
+        <field name="act_window_id" ref="action_language_customer"/>
+    </record>
+
+</odoo>

@@ -13,46 +13,65 @@
                     <field name="is_school_employee" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             attrs="{'invisible': [('active', '=', True)]}"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"
+                           options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name" string="Employee Name"/>
+                        <h1>
+                            <field name="name" placeholder="Employee's Name" required="1"/>
+                        </h1>
+                        <h3>
+                            <field name="employee_code" placeholder="Employee ID"/>
+                        </h3>
+                    </div>
                     <group>
-                        <group>
-                            <field name="name" string="Name"/>
+                        <group string="Personal">
                             <field name="burmese_name"/>
+                            <field name="school_type" required="1"/>
                             <field name="country_id" options="{'no_create': True}"/>
                         </group>
-                        <group>
+                        <group string="Contact">
                             <field name="work_phone" string="Phone"/>
                             <field name="work_email" string="Email"/>
+                            <field name="company_id" options="{'no_create': True}"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Work Information" name="work_information">
-                            <group string="Employee's Work Information">
-                                <field name="employee_code"/>
-                                <field name="school_type" required="1"/>
-                                <field name="join_date"/>
-                                <field name="probation_period"/>
-                                <field name="confirmation_date"/>
-                                <field name="confirmation_done"/>
-                                <field name="service"/>
-                                <field name="disc_type"/>
-                                <field name="employment_type"/>
-                                <field name="job_title"/>
-                                <field name="position_level"/>
-                                <field name="job_function"/>
-                                <field name="branch_city_id" options="{'no_create': True}"/>
-                                <field name="company_id" options="{'no_create': True}"/>
-                                <field name="department_id" options="{'no_create': True}"/>
-                                <field name="employee_raa"/>
-                                <field name="section"/>
-                                <field name="station"/>
-                                <field name="work_location_id" string="Location"
-                                       options="{'no_create': True}"/>
-                                <field name="employer_number"/>
-                                <field name="job_description"/>
-                                <field name="employee_status"/>
-                                <field name="report_to_id" options="{'no_create': True}"/>
-                                <field name="gm_id" options="{'no_create': True}"/>
-                                <field name="is_gm"/>
+                            <group>
+                                <group string="Position">
+                                    <field name="job_title"/>
+                                    <field name="position_level"/>
+                                    <field name="job_function"/>
+                                    <field name="job_description"/>
+                                    <field name="employment_type"/>
+                                    <field name="employee_status"/>
+                                </group>
+                                <group string="Organization">
+                                    <field name="branch_city_id" options="{'no_create': True}"/>
+                                    <field name="department_id" options="{'no_create': True}"/>
+                                    <field name="section"/>
+                                    <field name="station"/>
+                                    <field name="work_location_id" string="Location"
+                                           options="{'no_create': True}"/>
+                                    <field name="employee_raa"/>
+                                    <field name="employer_number"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Service">
+                                    <field name="join_date"/>
+                                    <field name="probation_period"/>
+                                    <field name="confirmation_date"/>
+                                    <field name="confirmation_done"/>
+                                    <field name="service"/>
+                                </group>
+                                <group string="Reporting">
+                                    <field name="report_to_id" options="{'no_create': True}"/>
+                                    <field name="gm_id" options="{'no_create': True}"/>
+                                    <field name="is_gm"/>
+                                    <field name="disc_type"/>
+                                </group>
                             </group>
                         </page>
                     </notebook>
