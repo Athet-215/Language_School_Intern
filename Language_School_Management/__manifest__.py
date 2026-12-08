@@ -32,7 +32,6 @@
         'views/hr_employee_views.xml',
         'data/employee_sync_data.xml',
         'views/partner_views.xml',
-        'views/customer_views.xml',
         'views/res_partner_view.xml',
         'views/menu.xml',
         'views/room_views.xml',
