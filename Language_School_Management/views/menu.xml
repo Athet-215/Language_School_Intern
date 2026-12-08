@@ -5,6 +5,7 @@
         id="menu_language_school_root"
         name="Language School"
         sequence="10"
+        action="action_language_school_purchase_orders" 
         web_icon="Language_School_Management,static/description/logo.png"/>
 
     <!-- <menuitem
@@ -18,8 +19,24 @@
         id="menu_language_school_purchase"
         name="Purchase"
         parent="menu_language_school_root"
-        action="action_language_school_purchase"
+        sequence="1"/>
+
+
+
+    <menuitem 
+        id="menu_language_school_purchase_order" 
+        name="Purchase Orders"
+        parent="menu_language_school_purchase"
+        action="action_language_school_purchase_orders" 
         sequence="2"/>
+
+    <menuitem 
+        id="menu_language_school_vendor"
+        name="Vendors"
+        parent="menu_language_school_purchase"
+        action="action_language_school_vendors"
+        sequence="3"
+    />
 
     <!-- Product Parent -->
     <menuitem
@@ -29,14 +46,6 @@
         sequence="3"
     />
 
-    <!-- Transfers -->
-    <menuitem
-        id="menu_language_school_transfers"
-        name="Transfers"
-        parent="menu_language_school_root"
-        action="action_language_school_transfers"
-        sequence="6"
-    />
 
     <!-- Class -->
     <menuitem
@@ -54,6 +63,15 @@
         parent="menu_language_school_product"
         action="action_stationery_products"
         sequence="2"
+    />
+
+    <!-- Transfers  -->
+    <menuitem
+        id="menu_language_school_transfers"
+        name="Transfers"
+        parent="menu_language_school_root"
+        action="action_language_school_transfers"
+        sequence="6"
     />
 
     <!-- Sale -->

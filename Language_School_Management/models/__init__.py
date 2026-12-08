@@ -7,3 +7,4 @@ from . import sales_order
 from . import hr_employee
 from . import room
 from . import replacement
+from . import res_partner
