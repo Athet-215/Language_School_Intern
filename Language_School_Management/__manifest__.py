@@ -31,7 +31,12 @@
         'views/student_views.xml',
         'views/hr_employee_views.xml',
         'data/employee_sync_data.xml',
+<<<<<<< Updated upstream
         'views/partner_views.xml',
+=======
+        'views/customer_views.xml',
+        'views/res_partner_view.xml',
+>>>>>>> Stashed changes
         'views/menu.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',

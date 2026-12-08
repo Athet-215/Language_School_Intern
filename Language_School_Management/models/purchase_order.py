@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 
+
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
@@ -9,6 +10,41 @@ class PurchaseOrder(models.Model):
         string='Branch',
         domain="[('is_branch', '=', True)]",
         copy=False)
+    currency_id = fields.Many2one(default=lambda self: self._default_school_currency())
+
+    @api.model
+    def _default_school_currency(self):
+        if self.env.context.get('default_use_custom_form'):
+            mmk = self.env.ref('base.MMK', raise_if_not_found=False)
+            if mmk:
+                return mmk.id
+        return self.env.company.currency_id.id
+
+    @api.onchange('partner_id', 'company_id')
+    def onchange_partner_id(self):
+        res = super().onchange_partner_id()
+        if self.use_custom_form:
+            mmk = self.env.ref('base.MMK', raise_if_not_found=False)
+            if mmk:
+                self.currency_id = mmk
+        return res
+
+    @api.onchange('branch_id')
+    def _onchange_branch_picking_type(self):
+        if not self.use_custom_form or not self.branch_id:
+            return
+        city = {'YGN': 'Yangon', 'MDY': 'Mandalay'}.get(self.branch_id.code)
+        if not city:
+            return
+        picking_type = self.env['stock.picking.type'].search([
+            ('code', '=', 'incoming'),
+            ('warehouse_id.company_id', '=', self.company_id.id),
+            '|',
+            ('warehouse_id.name', 'ilike', city),
+            ('name', 'ilike', city),
+        ], limit=1)
+        if picking_type:
+            self.picking_type_id = picking_type
 
     def _get_branch_sequence_name(self, branch, date):
         prefix = 'P-%s-%s-%02d-' % (branch.code, date.year, date.month)
@@ -35,7 +71,8 @@ class PurchaseOrder(models.Model):
                 branch = self.env['school.city'].browse(vals['branch_id'])
                 date = fields.Date.context_today(self)
                 if vals.get('date_order'):
-                    date = fields.Datetime.to_datetime(vals['date_order']).date()
+                    date_order = fields.Datetime.to_datetime(vals['date_order'])
+                    date = fields.Datetime.context_timestamp(self, date_order).date()
                 vals['name'] = self._get_branch_sequence_name(branch, date)
         return super().create(vals_list)
 
