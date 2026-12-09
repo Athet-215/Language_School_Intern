@@ -14,6 +14,12 @@
                 <attribute name="options">{'no_create': True, 'no_quick_create': True, 'no_create_edit': True}</attribute>
             </xpath>
 
+            <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="attributes">
+                <attribute name="context">{'location': parent.location_id}</attribute>
+                <attribute name="domain">['|', ('qty_available', '>', 0), (0 if parent.picking_type_code in ('internal', 'outgoing') else 1, '=', 1)]</attribute>
+                <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
         </field>
     </record>
 

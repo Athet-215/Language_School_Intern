@@ -8,3 +8,4 @@ from . import hr_employee
 from . import room
 from . import replacement
 from . import res_partner
+from . import stock_warehouse

@@ -27,6 +27,7 @@
         'views/product_template_views.xml',
         'views/sales_order_view.xml',
         'views/stock_picking_views.xml',
+        'views/stock_warehouse_view.xml',
         'views/class_views.xml',
         'views/student_views.xml',
         'views/hr_employee_views.xml',
