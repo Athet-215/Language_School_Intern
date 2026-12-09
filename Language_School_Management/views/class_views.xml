@@ -32,11 +32,11 @@
                        attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}">
                     <group name="class_info_left">
                         <field name="class_code" readonly="1"/>
+                        <field name="class_city_id" options="{'no_create': True}"/>
                         <field name="class_size"/>
                         <field name="class_start_date"/>
                         <field name="class_end_date"/>
                         <field name="class_duration" readonly="1"/>
-                        <field name="active"/>
                         <label for="class_time_from" string="Class Time"/>
                         <div class="o_row">
                             <field name="class_time_from"/>
@@ -55,13 +55,12 @@
                         <field name="class_intake_id" options="{'no_create': True}"/>
                         <field name="class_teacher_id" options="{'no_create': True}"/>
                         <field name="class_student_service_id" options="{'no_create': True}"/>
-                        <field name="class_city_id" options="{'no_create': True}"/>
-
                         <field name="class_room_id"
                                domain="[('branch_city_id', '=', class_city_id)]"
-                               options="{'no_create': True}"/>
-
-
+                               options="{'no_create': True}"
+                               attrs="{'invisible': [('class_type', '=', 'online')]}"/>
+                        <field name="class_type"/>
+                        <field name="active"/>
                     </group>
                 </group>
             </xpath>

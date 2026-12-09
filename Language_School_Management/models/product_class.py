@@ -39,6 +39,9 @@ class ProductTemplate(models.Model):
         'school.city', string='Branch (City)', domain=[('is_branch', '=', True)])
 
     class_room_id = fields.Many2one('language.room', string='Room')
+    class_type = fields.Selection(
+        [('hybrid', 'Hybrid'), ('campus', 'Campus'), ('online', 'Online')],
+        string='Type', default='campus')
 
     class_start_date = fields.Date(string='Start Date')
     class_end_date = fields.Date(string='End Date')
@@ -191,6 +194,18 @@ class ProductTemplate(models.Model):
                             label=label, code=other.class_code or other.name,
                             start=other.class_start_date, end=other.class_end_date))
 
+
+    @api.onchange('class_type')
+    def _onchange_class_type(self):
+        # Online class: no room
+        if self.class_type == 'online':
+            self.class_room_id = False
+
+    @api.constrains('class_type', 'class_room_id')
+    def _check_class_type_room(self):
+        for rec in self:
+            if rec.is_class and rec.class_type == 'online' and rec.class_room_id:
+                raise ValidationError(_('An Online class cannot have a Room.'))
 
     @api.onchange('class_city_id')
     def _onchange_class_city_id(self):

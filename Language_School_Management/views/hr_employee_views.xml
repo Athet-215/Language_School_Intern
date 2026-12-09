@@ -169,10 +169,49 @@
         <field name="act_window_id" ref="action_language_employee"/>
     </record>
 
-    <menuitem id="menu_language_employee"
-              name="Employees"
-              parent="menu_language_school_root"
-              action="action_language_employee"
-              sequence="20"/>
+    <!-- Payroll > Employee / Teacher (to be connected to payroll later) -->
+    <record id="action_language_payroll_employee" model="ir.actions.act_window">
+        <field name="name">Employee</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_school_employee', '=', True), ('school_type', '=', 'staff')]</field>
+        <field name="context">{'default_is_school_employee': True, 'default_school_type': 'staff'}</field>
+        <field name="search_view_id" ref="view_language_employee_search"/>
+    </record>
+    <record id="action_language_payroll_employee_view_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_language_employee_tree"/>
+        <field name="act_window_id" ref="action_language_payroll_employee"/>
+    </record>
+    <record id="action_language_payroll_employee_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_language_employee_form"/>
+        <field name="act_window_id" ref="action_language_payroll_employee"/>
+    </record>
+
+    <record id="action_language_payroll_teacher" model="ir.actions.act_window">
+        <field name="name">Teacher</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_school_employee', '=', True), ('school_type', '=', 'teacher')]</field>
+        <field name="context">{'default_is_school_employee': True, 'default_school_type': 'teacher'}</field>
+        <field name="search_view_id" ref="view_language_employee_search"/>
+    </record>
+    <record id="action_language_payroll_teacher_view_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_language_employee_tree"/>
+        <field name="act_window_id" ref="action_language_payroll_teacher"/>
+    </record>
+    <record id="action_language_payroll_teacher_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_language_employee_form"/>
+        <field name="act_window_id" ref="action_language_payroll_teacher"/>
+    </record>
+
+    <!-- The Employees menus are in menu.xml -->
 
 </odoo>

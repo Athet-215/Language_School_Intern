@@ -5,7 +5,6 @@
         id="menu_language_school_root"
         name="Language School"
         sequence="10"
-        action="action_language_school_purchase_orders" 
         web_icon="Language_School_Management,static/description/logo.png"/>
 
     <!-- <menuitem
@@ -19,24 +18,8 @@
         id="menu_language_school_purchase"
         name="Purchase"
         parent="menu_language_school_root"
-        sequence="1"/>
-
-
-
-    <menuitem 
-        id="menu_language_school_purchase_order" 
-        name="Purchase Orders"
-        parent="menu_language_school_purchase"
-        action="action_language_school_purchase_orders" 
+        action="action_language_school_purchase_orders"
         sequence="2"/>
-
-    <menuitem 
-        id="menu_language_school_vendor"
-        name="Vendors"
-        parent="menu_language_school_purchase"
-        action="action_language_school_vendors"
-        sequence="3"
-    />
 
     <!-- Product Parent -->
     <menuitem
@@ -46,6 +29,14 @@
         sequence="3"
     />
 
+    <!-- Transfers -->
+    <menuitem
+        id="menu_language_school_transfers"
+        name="Transfers"
+        parent="menu_language_school_root"
+        action="action_language_school_transfers"
+        sequence="6"
+    />
 
     <!-- Class -->
     <menuitem
@@ -63,15 +54,6 @@
         parent="menu_language_school_product"
         action="action_stationery_products"
         sequence="2"
-    />
-
-    <!-- Transfers  -->
-    <menuitem
-        id="menu_language_school_transfers"
-        name="Transfers"
-        parent="menu_language_school_root"
-        action="action_language_school_transfers"
-        sequence="6"
     />
 
     <!-- Sale -->
@@ -111,6 +93,51 @@
         action="action_language_customer"
         sequence="3"/>
 
-    
+    <!-- ============ Employees ============
+         Employees
+           |- Employee List
+           |- Attendance   (menu is in the language_attendance module)
+           |- Leave        (placeholder, to be connected later)
+           |- Payroll
+                |- Employee
+                |- Teacher
+    -->
+    <menuitem id="menu_language_employee"
+              name="Employees"
+              parent="menu_language_school_root"
+              sequence="20"/>
+
+    <menuitem id="menu_language_employee_list"
+              name="Employee List"
+              parent="menu_language_employee"
+              action="action_language_employee"
+              sequence="10"/>
+
+    <!-- Leave: placeholder (a menu without an action is hidden by Odoo) -->
+    <record id="action_language_leave_placeholder" model="ir.actions.client">
+        <field name="name">Leave</field>
+        <field name="tag">display_notification</field>
+        <field name="params" eval="{'title': 'Leave', 'message': 'Coming soon', 'type': 'info', 'sticky': False}"/>
+    </record>
+    <menuitem id="menu_language_leave"
+              name="Leave"
+              parent="menu_language_employee"
+              action="action_language_leave_placeholder"
+              sequence="30"/>
+
+    <menuitem id="menu_language_payroll"
+              name="Payroll"
+              parent="menu_language_employee"
+              sequence="40"/>
+    <menuitem id="menu_language_payroll_employee"
+              name="Employee"
+              parent="menu_language_payroll"
+              action="action_language_payroll_employee"
+              sequence="10"/>
+    <menuitem id="menu_language_payroll_teacher"
+              name="Teacher"
+              parent="menu_language_payroll"
+              action="action_language_payroll_teacher"
+              sequence="20"/>
 
 </odoo>

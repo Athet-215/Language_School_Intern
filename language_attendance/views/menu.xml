@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <menuitem id="menu_language_attendance_root" 
-    name="Attendance" 
-    sequence="10" 
-    web_icon="language_attendance,static/description/attend.png"/>
+    <!-- The Attendance menu is defined in attendance_views.xml
+         (Language School > Employees > Attendance) -->
 </odoo>
