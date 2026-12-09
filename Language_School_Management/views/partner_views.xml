@@ -1,62 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- ===== Student / Teacher / Customer form =====
-         Inherits the standard Sales customer form (base.view_partner_form).
+    <!-- ===== Student / Teacher / Customer forms =====
+         All three inherit the standard Sales customer form (base.view_partner_form).
          mode=primary: the base form itself is NOT changed, only the Language School
-         menus use this one. The standard fields stay as they are; the fields of the
-         toggles that are ON are shown right under them (above the notebook). -->
-    <record id="view_language_partner_form" model="ir.ui.view">
-        <field name="name">language.partner.form</field>
+         menus use these. The standard fields stay as they are; the fields that belong to
+         the record are shown under them (above the notebook). -->
+
+    <!-- Student (no toggle) -->
+    <record id="view_language_student_form" model="ir.ui.view">
+        <field name="name">language.student.form</field>
         <field name="model">res.partner</field>
         <field name="mode">primary</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-
-            <!-- stat buttons -->
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_enrollments" type="object"
                         class="oe_stat_button" icon="fa-graduation-cap"
-                        attrs="{'invisible': ['|', ('is_student', '=', False), ('id', '=', False)]}">
+                        attrs="{'invisible': [('id', '=', False)]}">
                     <field name="enrollment_count" widget="statinfo" string="Joined Class"/>
                 </button>
-                <button name="action_view_students" type="object"
-                        class="oe_stat_button" icon="fa-users"
-                        attrs="{'invisible': ['|', ('is_customer', '=', False), ('id', '=', False)]}">
-                    <field name="student_count" widget="statinfo" string="Students"/>
-                </button>
             </xpath>
-
-            <!-- the 3 toggles and the IDs, right under the name -->
             <xpath expr="//div[hasclass('oe_title')]" position="after">
-                <div class="o_row mb-3">
-                    <field name="is_student" widget="boolean_toggle"/>
-                    <label for="is_student" string="Student"/>
-                    <field name="is_teacher" widget="boolean_toggle" class="ml-4"/>
-                    <label for="is_teacher" string="Teacher"/>
-                    <field name="is_customer" widget="boolean_toggle" class="ml-4"/>
-                    <label for="is_customer" string="Customer"/>
-                </div>
-
+                <field name="is_student" invisible="1"/>
                 <group name="school_ids">
                     <group>
-                        <field name="student_code"
-                               attrs="{'invisible': [('is_student', '=', False)]}"/>
-                        <field name="teacher_code"
-                               attrs="{'invisible': [('is_teacher', '=', False)]}"/>
-                        <field name="customer_code"
-                               attrs="{'invisible': [('is_customer', '=', False)]}"/>
+                        <field name="student_code"/>
                         <field name="school_employee_id"
                                attrs="{'invisible': [('school_employee_id', '=', False)]}"/>
                     </group>
                 </group>
             </xpath>
-
-            <!-- the fields of the toggles that are on: under the standard fields, above the notebook -->
             <xpath expr="//notebook" position="before">
-                <group name="school_personal"
-                       attrs="{'invisible': [('is_student', '=', False), ('is_customer', '=', False)]}">
+                <group name="school_personal">
                     <group string="Personal">
                         <field name="dob"/>
                         <label for="nrc_code_id" string="NRC"/>
@@ -78,20 +55,37 @@
                         <field name="parent_email"/>
                     </group>
                 </group>
-
-                <group name="school_student" string="Student"
-                       attrs="{'invisible': [('is_student', '=', False)]}">
+                <group name="school_student" string="Student">
                     <field name="student_customer_id" options="{'no_create': True}"/>
                     <field name="active_class_ids" widget="many2many_tags" readonly="1"
                            options="{'no_open': True}"/>
                 </group>
+            </xpath>
+        </field>
+    </record>
 
-                <!-- Teacher -->
-                <group name="school_teacher" string="Teacher"
-                       attrs="{'invisible': [('is_teacher', '=', False)]}">
+    <!-- Teacher (no toggle) -->
+    <record id="view_language_teacher_form" model="ir.ui.view">
+        <field name="name">language.teacher.form</field>
+        <field name="model">res.partner</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="is_teacher" invisible="1"/>
+                <group name="school_ids">
                     <group>
-                        <field name="teacher_employment_type"
-                               attrs="{'required': [('is_teacher', '=', True)]}"/>
+                        <field name="teacher_code"/>
+                        <field name="school_employee_id"
+                               attrs="{'invisible': [('school_employee_id', '=', False)]}"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <group name="school_teacher" string="Teacher">
+                    <group>
+                        <field name="teacher_employment_type" required="1"/>
                         <field name="teacher_city_ids" widget="many2many_tags"
                                domain="[('is_branch', '=', True)]"
                                options="{'no_create': True}"/>
@@ -104,8 +98,66 @@
                                options="{'no_create': True}"/>
                     </group>
                 </group>
+            </xpath>
+        </field>
+    </record>
 
+    <!-- Customer: 2 toggles (Customer / Vendor) -->
+    <record id="view_language_customer_form" model="ir.ui.view">
+        <field name="name">language.customer.form</field>
+        <field name="model">res.partner</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_students" type="object"
+                        class="oe_stat_button" icon="fa-users"
+                        attrs="{'invisible': ['|', ('is_customer', '=', False), ('id', '=', False)]}">
+                    <field name="student_count" widget="statinfo" string="Students"/>
+                </button>
+            </xpath>
+
+            <!-- the 2 toggles, right under the name -->
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="o_row mb-3">
+                    <field name="is_customer" widget="boolean_toggle"/>
+                    <label for="is_customer" string="Customer"/>
+                    <field name="is_vendor" widget="boolean_toggle" class="ml-4"/>
+                    <label for="is_vendor" string="Vendor"/>
+                </div>
+                <group name="school_ids" attrs="{'invisible': [('is_customer', '=', False)]}">
+                    <group>
+                        <field name="customer_code"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- the fields of the toggles that are on -->
+            <xpath expr="//notebook" position="before">
                 <!-- Customer -->
+                <group name="school_personal" attrs="{'invisible': [('is_customer', '=', False)]}">
+                    <group string="Personal">
+                        <field name="dob"/>
+                        <label for="nrc_code_id" string="NRC"/>
+                        <div class="o_row">
+                            <field name="nrc_code_id" placeholder="No."
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <span>/</span>
+                            <field name="nrc_township_code_id" placeholder="Township"
+                                   domain="[('nrc_code_id', '=', nrc_code_id)]"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="nrc_type_id" placeholder="Type"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="nrc_number" placeholder="123456"/>
+                        </div>
+                    </group>
+                    <group string="Parents">
+                        <field name="father_name"/>
+                        <field name="parent_phone"/>
+                        <field name="parent_email"/>
+                    </group>
+                </group>
                 <div name="school_customer" attrs="{'invisible': [('is_customer', '=', False)]}">
                     <separator string="Students"/>
                     <field name="student_ids" readonly="1">
@@ -116,6 +168,17 @@
                         </tree>
                     </field>
                 </div>
+
+                <!-- Vendor: the purchase (vendor) information of the Purchase app -->
+                <group name="school_vendor" string="Vendor"
+                       attrs="{'invisible': [('is_vendor', '=', False)]}">
+                    <group>
+                        <field name="property_supplier_payment_term_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="property_purchase_currency_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
             </xpath>
         </field>
     </record>
@@ -172,7 +235,7 @@
     <record id="action_language_student_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="view_language_partner_form"/>
+        <field name="view_id" ref="view_language_student_form"/>
         <field name="act_window_id" ref="action_language_student"/>
     </record>
 
@@ -232,7 +295,7 @@
     <record id="action_language_teacher_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="view_language_partner_form"/>
+        <field name="view_id" ref="view_language_teacher_form"/>
         <field name="act_window_id" ref="action_language_teacher"/>
     </record>
 
@@ -249,6 +312,8 @@
                 <field name="phone"/>
                 <field name="nrc"/>
                 <field name="student_names"/>
+                <field name="is_customer"/>
+                <field name="is_vendor"/>
             </tree>
         </field>
     </record>
@@ -267,6 +332,9 @@
                 <field name="student_ids" string="Student ID / Name"
                        filter_domain="['|', ('student_ids.student_code', 'ilike', self), ('student_ids.name', 'ilike', self)]"/>
                 <separator/>
+                <filter name="filter_customers" string="Customers" domain="[('is_customer', '=', True)]"/>
+                <filter name="filter_vendors" string="Vendors" domain="[('is_vendor', '=', True)]"/>
+                <separator/>
                 <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
             </search>
         </field>
@@ -276,7 +344,7 @@
         <field name="name">Customers</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">tree,form</field>
-        <field name="domain">[('is_customer', '=', True)]</field>
+        <field name="domain">[('is_student', '=', False), ('is_teacher', '=', False), '|', ('is_customer', '=', True), ('is_vendor', '=', True)]</field>
         <field name="context">{'default_is_customer': True}</field>
         <field name="search_view_id" ref="view_language_customer_search"/>
     </record>
@@ -289,7 +357,7 @@
     <record id="action_language_customer_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="view_language_partner_form"/>
+        <field name="view_id" ref="view_language_customer_form"/>
         <field name="act_window_id" ref="action_language_customer"/>
     </record>
 

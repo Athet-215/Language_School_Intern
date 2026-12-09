@@ -301,7 +301,7 @@ class ProductTemplate(models.Model):
             'view_mode': 'tree,form',
             'views': [
                 (self.env.ref('Language_School_Management.view_language_student_tree').id, 'tree'),
-                (self.env.ref('Language_School_Management.view_language_partner_form').id, 'form'),
+                (self.env.ref('Language_School_Management.view_language_student_form').id, 'form'),
             ],
             'domain': [('id', 'in', students.ids)],
             'context': {'enroll_class_id': self.id, 'default_is_student': True},

@@ -17,6 +17,7 @@ class ResPartner(models.Model):
     is_student = fields.Boolean(string='Student', copy=False, index=True)
     is_teacher = fields.Boolean(string='Teacher', copy=False, index=True)
     is_customer = fields.Boolean(string='Customer', copy=False, index=True)
+    is_vendor = fields.Boolean(string='Vendor', copy=False, index=True)
 
     # ---- IDs -------------------------------------------------------------
     student_code = fields.Char(string='Student ID', readonly=True, copy=False)
@@ -70,6 +71,11 @@ class ResPartner(models.Model):
             for flag, (code_field, seq_code) in CODE_FLAGS.items():
                 if vals.get(flag) and not vals.get(code_field):
                     vals[code_field] = seq.next_by_code(seq_code) or False
+        for vals in vals_list:
+            if vals.get('is_vendor') and not vals.get('supplier_rank'):
+                vals['supplier_rank'] = 1      # so Purchase treats it as a vendor
+            if vals.get('is_customer') and not vals.get('customer_rank'):
+                vals['customer_rank'] = 1
         records = super().create(vals_list)
         records._create_employee()
         class_id = self.env.context.get('enroll_class_id')
@@ -87,6 +93,10 @@ class ResPartner(models.Model):
             if vals.get(flag):
                 for rec in self.filtered(lambda r: not r[code_field]):
                     rec[code_field] = seq.next_by_code(seq_code) or False
+        if vals.get('is_vendor'):
+            self.filtered(lambda r: not r.supplier_rank).write({'supplier_rank': 1})
+        if vals.get('is_customer'):
+            self.filtered(lambda r: not r.customer_rank).write({'customer_rank': 1})
         if vals.get('is_student') or vals.get('is_teacher'):
             self._create_employee()
         # keep the linked Employee up to date
@@ -236,7 +246,7 @@ class ResPartner(models.Model):
             'view_mode': 'tree,form',
             'views': [
                 (self.env.ref('Language_School_Management.view_language_student_tree').id, 'tree'),
-                (self.env.ref('Language_School_Management.view_language_partner_form').id, 'form'),
+                (self.env.ref('Language_School_Management.view_language_student_form').id, 'form'),
             ],
             'domain': [('student_customer_id', '=', self.id)],
             'context': {'default_is_student': True, 'default_student_customer_id': self.id},
