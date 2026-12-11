@@ -153,4 +153,8 @@
               action="action_language_payroll_teacher"
               sequence="20"/>
 
+    <menuitem id="menu_school_quiz" name="Quiz"
+          parent="menu_language_school_root"
+          action="action_school_quiz" sequence="30"/>
+
 </odoo>

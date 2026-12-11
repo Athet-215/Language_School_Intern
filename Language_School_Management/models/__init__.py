@@ -12,3 +12,5 @@ from . import stock_warehouse
 from . import account_move
 from . import res_partner_bank
 from . import account_payment_register
+from . import school_quiz
+from . import school_quiz_attempt

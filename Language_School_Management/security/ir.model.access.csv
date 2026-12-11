@@ -2,3 +2,15 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_language_enrollment_user,language.enrollment.user,model_language_enrollment,base.group_user,1,1,1,1
 access_language_room_user,language.room.user,model_language_room,base.group_user,1,1,1,1
 access_language_replacement_user,language.replacement.user,model_language_replacement,base.group_user,1,1,1,1
+access_school_quiz_user,school.quiz.user,model_school_quiz,base.group_user,1,1,1,1
+access_school_quiz_question_user,school.quiz.question.user,model_school_quiz_question,base.group_user,1,1,1,1
+access_school_quiz_question_option_user,school.quiz.question.option.user,model_school_quiz_question_option,base.group_user,1,1,1,1
+
+access_language_enrollment_user,language.enrollment.user,model_language_enrollment,base.group_user,1,1,1,1
+access_language_room_user,language.room.user,model_language_room,base.group_user,1,1,1,1
+access_language_replacement_user,language.replacement.user,model_language_replacement,base.group_user,1,1,1,1
+access_school_quiz_user,school.quiz.user,model_school_quiz,base.group_user,1,1,1,1
+access_school_quiz_question_user,school.quiz.question.user,model_school_quiz_question,base.group_user,1,1,1,1
+access_school_quiz_question_option_user,school.quiz.question.option.user,model_school_quiz_question_option,base.group_user,1,1,1,1
+access_school_quiz_attempt_user,school.quiz.attempt.user,model_school_quiz_attempt,base.group_user,1,1,1,1
+access_school_quiz_answer_user,school.quiz.answer.user,model_school_quiz_answer,base.group_user,1,1,1,1
