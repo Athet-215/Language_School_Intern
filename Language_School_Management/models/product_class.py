@@ -53,6 +53,12 @@ class ProductTemplate(models.Model):
     class_time = fields.Char(
         string='Class Time', compute='_compute_class_time', store=True)
     class_student_count = fields.Integer(compute='_compute_class_student_count')
+# trp
+    class_book_ids = fields.Many2many(
+        'product.product',
+        'class_book_rel', 'class_tmpl_id', 'book_id',
+        string='Books',
+        domain="[('type', '!=', 'service')]")
 
     @api.model
     def _get_class_category(self):
@@ -328,3 +334,16 @@ class ProductTemplate(models.Model):
             'domain': [('id', 'in', students.ids)],
             'context': {'enroll_class_id': self.id, 'default_is_student': True},
         }
+# TRP
+    @api.onchange('class_city_id', 'class_language_id', 'class_level_id', 'class_intake_id')
+    def _onchange_class_teacher_domain(self):
+        domain = [('is_teacher', '=', True)]
+        if self.class_city_id:
+            domain.append(('teacher_city_ids', 'in', self.class_city_id.id))
+        if self.class_language_id:
+            domain.append(('teacher_language_ids', 'in', self.class_language_id.id))
+        if self.class_level_id:
+            domain.append(('teacher_level_ids', 'in', self.class_level_id.id))
+        if self.class_teacher_id and not self.class_teacher_id.filtered_domain(domain):
+            self.class_teacher_id = False
+        return {'domain': {'class_teacher_id': domain}}

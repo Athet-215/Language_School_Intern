@@ -60,9 +60,44 @@ class SaleOrder(models.Model):
         string='Currency'
     )
 
-    # ------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------
+    intake_id = fields.Many2one(
+        'school.intake', string='Intake', copy=False,
+        domain="[('is_available', '=', True), ('branch_ids', 'in', branch_id)]")
+
+    user_id = fields.Many2one(tracking=True)
+
+    # Order line မှာ ရွေးလို့ရမယ့် class + အဲ့ class ရဲ့ စာအုပ်များ
+    allowed_product_ids = fields.Many2many(
+        'product.product', compute='_compute_allowed_product_ids')
+# trp
+    @api.depends('intake_id', 'branch_id')
+    def _compute_allowed_product_ids(self):
+        Product = self.env['product.product']
+        # Uniform တွေက အမြဲ ရွေးလို့ရ
+        uniforms = Product.search([
+            ('sale_ok', '=', True),
+            ('product_tmpl_id.is_class', '=', False),
+            ('categ_id.name', 'ilike', 'Uniform'),
+        ])
+        for order in self:
+            classes = Product
+            books = Product
+            if order.intake_id and order.branch_id:
+                classes = Product.search([
+                    ('product_tmpl_id.is_class', '=', True),
+                    ('product_tmpl_id.class_intake_id', '=', order.intake_id.id),
+                    ('product_tmpl_id.class_city_id', '=', order.branch_id.id),
+                ])
+                books = classes.mapped('product_tmpl_id.class_book_ids')
+            order.allowed_product_ids = uniforms | classes | books
+
+    @api.onchange('branch_id', 'intake_id')
+    def _onchange_branch_intake_clear_lines(self):
+        for line in self.order_line.filtered(lambda l: l.product_id.product_tmpl_id.is_class):
+            tmpl = line.product_id.product_tmpl_id
+            if tmpl.class_city_id != self.branch_id or tmpl.class_intake_id != self.intake_id:
+                self.order_line -= line
+
     def _is_school_form(self):
         return bool(self.env.context.get('school_sale_form'))
 
@@ -109,6 +144,11 @@ class SaleOrder(models.Model):
                 ], limit=1)
                 if pricelist:
                     res['pricelist_id'] = pricelist.id
+            # login ဝင်သူရဲ့ Employee Branch ကို default ထည့်
+            employee = self.env['hr.employee'].sudo().search(
+                [('user_id', '=', self.env.uid)], limit=1)
+            if employee.branch_city_id:
+                res['branch_id'] = employee.branch_city_id.id
         return res
 
     # ------------------------------------------------------------
@@ -126,17 +166,23 @@ class SaleOrder(models.Model):
             self._apply_currency_pricelist()
         return res
 
-    @api.onchange('branch_id')
-    def _onchange_branch_id_warehouse(self):
-        if self.branch_id:
-            warehouse = self.env['stock.warehouse'].search([
-                ('branch_id', '=', self.branch_id.id),
-                ('company_id', '=', self.company_id.id),
-            ], limit=1)
-            if warehouse:
-                self.warehouse_id = warehouse
+    def _get_branch_warehouse(self):
+        self.ensure_one()
+        if not self.branch_id:
+            return self.env['stock.warehouse']
+        return self.env['stock.warehouse'].search([
+            ('branch_id', '=', self.branch_id.id),
+            ('company_id', '=', self.company_id.id),
+        ], limit=1)
 
     
+
+    @api.onchange('branch_id')
+    def _onchange_branch_salesperson(self):
+        if self.branch_id and self.user_id and \
+                self.branch_id not in self.user_id.employee_ids.mapped('branch_city_id'):
+            self.user_id = False
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -148,3 +194,19 @@ class SaleOrder(models.Model):
                     date = fields.Datetime.to_datetime(vals['date_order']).date()
                 vals['name'] = self._get_branch_sequence_name(branch, date)
         return super().create(vals_list)
+
+    @api.onchange('branch_id')
+    def _onchange_branch_id_warehouse(self):
+        warehouse = self._get_branch_warehouse()
+        if warehouse:
+            self.warehouse_id = warehouse
+
+    @api.onchange('user_id')
+    def onchange_user_id(self):
+        # sale_stock က salesperson ရဲ့ warehouse နဲ့ ပြန်ရေးပြီးမှ branch ရဲ့ warehouse နဲ့ ပြန်ထား
+        res = super().onchange_user_id()
+        if self.state in ('draft', 'sent'):
+            warehouse = self._get_branch_warehouse()
+            if warehouse:
+                self.warehouse_id = warehouse
+        return res

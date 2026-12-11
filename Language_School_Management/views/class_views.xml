@@ -58,6 +58,13 @@
                         <field name="active"/>
                     </group>
                 </group>
+                <!-- trp -->
+                <group string="Books" name="class_books"
+                       attrs="{'invisible': ['|', ('is_class', '=', False), ('type', '!=', 'service')]}">
+                    <field name="class_book_ids" nolabel="1" colspan="2"
+                           widget="many2many_tags"
+                           options="{'no_create': True}"/>
+                </group>
             </xpath>
         </field>
     </record>

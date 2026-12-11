@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_register_form_school" model="ir.ui.view">
+        <field name="name">account.payment.register.form.school</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_bank_id']" position="before">
+                <field name="journal_type" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_bank_id']" position="attributes">
+                <attribute name="domain">[('partner_id', '=', journal_type == 'bank' and %(base.main_partner)d or 0)]</attribute>
+                <attribute name="options">{'no_create': True, 'no_open': True}</attribute>
+                <attribute name="context">{'school_bank_name_only': True}</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_bank_id']" position="after">
+                <field name="received_by_id"
+                       options="{'no_create': True, 'no_open': True}"
+                       required="1"/>
+            </xpath>
+        </field>
+    </record>
+
+        <record id="view_account_payment_form_received_by" model="ir.ui.view">
+        <field name="name">account.payment.form.received.by</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group2']" position="inside">
+                <field name="received_by_id" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -130,7 +130,10 @@
         <field name="name">City</field>
         <field name="res_model">school.city</field>
         <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="school_city_view_search" />
+        <field name="context">{'search_default_branch_cities': 1}</field>
     </record>
+    
     <record id="school_district_view_tree" model="ir.ui.view">
         <field name="name">school.district.tree</field>
         <field name="model">school.district</field>

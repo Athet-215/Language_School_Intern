@@ -1,39 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Vendor Form -->
-    <record id="view_partner_form_inherit_school" model="ir.ui.view">
-        <field name="name">res.partner.form.inherit.school</field>
-        <field name="model">res.partner</field>
-        <field name="inherit_id" ref="base.view_partner_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//form" position="attributes">
-            </xpath>
-        </field>
-    </record>
-
-    <!-- Vendor Tree -->
-    <record id="view_partner_tree_inherit_school" model="ir.ui.view">
-        <field name="name">res.partner.tree.inherit.school</field>
-        <field name="model">res.partner</field>
-        <field name="inherit_id" ref="base.view_partner_tree"/>
-        <field name="arch" type="xml">
-            <xpath expr="//tree" position="attributes">
-            </xpath>
-        </field>
-    </record>
-
     <record id="action_language_school_vendors" model="ir.actions.act_window">
         <field name="name">Vendors</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('is_vendor', '=', True)]</field>
         <field name="search_view_id" ref="base.view_res_partner_filter"/>
         <field name="context">{
             'search_default_supplier': 1,
             'res_partner_search_mode': 'supplier',
+            'default_is_vendor': True,
             'default_is_company': True,
             'default_supplier_rank': 1
         }</field>
+    </record>
+
+    <record id="action_school_vendor_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">kanban</field>
+        <field name="act_window_id" ref="action_language_school_vendors"/>
+    </record>
+    <record id="action_school_vendor_view_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">tree</field>
+        <field name="act_window_id" ref="action_language_school_vendors"/>
+    </record>
+    <record id="action_school_vendor_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_language_customer_form"/>
+        <field name="act_window_id" ref="action_language_school_vendors"/>
     </record>
 
 </odoo>

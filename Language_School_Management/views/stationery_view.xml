@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- Stationery Search View (ပြင် ၁: ရွှေ့ထားတယ်၊ mode primary ထည့်ထားတယ်) -->
     <record id="view_product_template_search_stationery" model="ir.ui.view">
         <field name="name">product.template.search.stationery</field>
         <field name="model">product.template</field>
@@ -9,7 +8,6 @@
         <field name="inherit_id" ref="product.product_template_search_view"/>
         <field name="arch" type="xml">
 
-            <!-- Search box မှာ ရိုက်တာနဲ့ Name/Language/Level/Book/Category အားလုံးမှာ ရှာမယ် -->
             <xpath expr="//field[@name='name']" position="attributes">
                 <attribute name="filter_domain">
                     [
@@ -40,10 +38,8 @@
         <field name="res_model">product.template</field>
         <field name="view_mode">kanban,tree,form</field>
 
-        <!-- ပြင် ၁: Search view ကို ချိတ်တယ် -->
         <field name="search_view_id" ref="view_product_template_search_stationery"/>
 
-        <!-- ပြင် ၃: Uniform category ပါ ထည့်တယ် -->
         <field name="domain"
                eval="[
                    '|',

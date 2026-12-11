@@ -14,6 +14,7 @@
         'purchase',
         'hr',
         'contacts',
+        'account',
         'language_master_data',
     ],
 
@@ -34,9 +35,12 @@
         'data/employee_sync_data.xml',
         'views/partner_views.xml',
         'views/res_partner_view.xml',
+        'views/report_invoice.xml',
+        'views/account_payment_view.xml',
         'views/menu.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',
+
     ],
 
     'installable': True,

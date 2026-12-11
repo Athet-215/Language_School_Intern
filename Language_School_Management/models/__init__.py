@@ -9,3 +9,6 @@ from . import room
 from . import replacement
 from . import res_partner
 from . import stock_warehouse
+from . import account_move
+from . import res_partner_bank
+from . import account_payment_register

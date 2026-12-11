@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document_school"
+              inherit_id="account.report_invoice_document">
+
+        <xpath expr="//t[@t-set='address']" position="replace">
+            <t t-set="address"/>
+        </xpath>
+
+        <xpath expr="//div[@id='informations']" position="replace">
+            <table class="mb-4" style="width: 100%; border: 1px solid #dee2e6; font-size: 0.95rem;">
+                <tr>
+                    <td style="width: 50%; vertical-align: top; padding: 10px 14px; border-right: 1px solid #dee2e6;">
+                        <div style="margin-bottom: 10px;">
+                            <strong>Customer</strong><br/>
+                            <span t-field="o.partner_id.name"/><br/>
+                            <t t-if="o.partner_id.email"><span t-field="o.partner_id.email"/><br/></t>
+                            <t t-if="o.partner_id.phone"><span t-field="o.partner_id.phone"/></t>
+                        </div>
+                        <div t-if="o.student_id">
+                            <strong>Student</strong><br/>
+                            <span t-if="o.student_id.student_code" t-field="o.student_id.student_code"/>
+                            <t t-if="o.student_id.student_code"> - </t><span t-field="o.student_id.name"/><br/>
+                            <t t-if="o.student_id.email"><span t-field="o.student_id.email"/><br/></t>
+                            <t t-if="o.student_id.phone"><span t-field="o.student_id.phone"/></t>
+                        </div>
+                    </td>
+                    <td style="width: 50%; vertical-align: top; padding: 10px 14px;">
+                        <table style="width: 100%;">
+                            <tr t-if="o.invoice_date">
+                                <td style="width: 40%;"><strong>Invoice Date</strong></td>
+                                <td><span t-field="o.invoice_date"/></td>
+                            </tr>
+                            <tr t-if="o.invoice_date_due">
+                                <td><strong>Due Date</strong></td>
+                                <td><span t-field="o.invoice_date_due"/></td>
+                            </tr>
+                            <tr t-if="o.invoice_origin">
+                                <td><strong>Source</strong></td>
+                                <td><span t-field="o.invoice_origin"/></td>
+                            </tr>
+                            <tr t-if="o.branch_id">
+                                <td><strong>Branch</strong></td>
+                                <td><span t-field="o.branch_id"/></td>
+                            </tr>
+                            <tr t-if="o.intake_id">
+                                <td><strong>Intake</strong></td>
+                                <td><span t-field="o.intake_id"/></td>
+                            </tr>
+                            <tr t-if="o.invoice_user_id">
+                                <td><strong>Salesperson</strong></td>
+                                <td><span t-field="o.invoice_user_id"/></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </xpath>
+
+        <xpath expr="//p[@name='payment_communication']" position="attributes">
+            <attribute name="style">display: none;</attribute>
+        </xpath>
+
+        <xpath expr="//p[@name='payment_communication']" position="after">
+            <t t-set="school_payments" t-value="o._get_reconciled_payments().filtered('partner_bank_id')"/>
+            <div t-if="school_payments" class="mt-3" style="font-size: 0.95rem;">
+                <div t-foreach="school_payments" t-as="pay">
+                    <strong>Paid via <span t-esc="pay.partner_bank_id.bank_id.name or pay.partner_bank_id.acc_number"/>:</strong>
+                    <span t-esc="pay.amount"
+                          t-options="{'widget': 'monetary', 'display_currency': pay.currency_id}"/>
+                    (<span t-field="pay.date"/>)
+                </div>
+            </div>
+        </xpath>
+
+        <xpath expr="//div[@id='total']" position="after">
+            <t t-if="o.payment_state in ('paid', 'in_payment')">
+                <style>
+                    .school-paid-stamp {
+                        position: absolute;
+                        left: 1000px;
+                        top: 120px;
+                        border: 4px solid #2e7d32;
+                        border-radius: 10px;
+                        color: #2e7d32;
+                        font-size: 42px;
+                        font-weight: bold;
+                        letter-spacing: 8px;
+                        padding: 4px 28px;
+                        text-align: center;
+                        opacity: 0.75;
+                        -webkit-transform: rotate(-15deg);
+                        transform: rotate(-15deg);
+                    }
+                    .school-paid-stamp small {
+                        display: block;
+                        font-size: 12px;
+                        letter-spacing: 2px;
+                    }
+                </style>
+                <div style="position: relative; height: 0;">
+                    <div class="school-paid-stamp">
+                        PAID
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+    
+</odoo>

@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-
-    <!-- ========================================= -->
-    <!-- Custom Sale Order Form                    -->
-    <!-- ========================================= -->
-
     <record id="view_order_form_student_info" model="ir.ui.view">
 
         <field name="name">sale.order.form.student.info</field>
@@ -13,11 +8,8 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
 
         <field name="arch" type="xml">
-
-            <!-- ================================= -->
-            <!-- Original Form Toggle              -->
-            <!-- Under Quotation Template          -->
-            <!-- ================================= -->
+            <!-- Other Info tab ထဲက မူလ Salesperson ကို ဖယ် (ကိုယ့် field ကိုပဲ သုံး) -->
+            <xpath expr="//group[@name='sales_person']/field[@name='user_id']" position="replace"/>
 
             <xpath expr="//field[@name='sale_order_template_id']"
                    position="after">
@@ -29,12 +21,6 @@
 
             </xpath>
 
-
-            <!-- ================================= -->
-            <!-- Hide Quotation Template           -->
-            <!-- Custom Form ON                   -->
-            <!-- ================================= -->
-
             <xpath expr="//field[@name='sale_order_template_id']"
                    position="attributes">
 
@@ -43,11 +29,6 @@
                 </attribute>
 
             </xpath>
-
-
-            <!-- ================================= -->
-            <!-- Customer Information              -->
-            <!-- ================================= -->
 
             <xpath expr="//field[@name='partner_id']"
                    position="before">
@@ -58,20 +39,10 @@
 
             </xpath>
 
-
-            <xpath expr="//field[@name='partner_id']"
-       position="attributes">
-
-                <attribute name="options">
-                    {
-                        'always_reload': True,
-                        'no_create_edit': True,
-                        'no_open': True
-                    }
-                </attribute>
-
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="domain">[('is_customer', '=', True), ('is_student', '=', False), ('is_teacher', '=', False)]</attribute>
+                <attribute name="options">{'no_create': True, 'no_quick_create': True, 'no_create_edit': True}</attribute>
             </xpath>
-
 
             <xpath expr="//field[@name='partner_id']"
                    position="after">
@@ -94,7 +65,33 @@
                            'required': [('use_custom_form', '=', True)],
                            'readonly': [('state', 'not in', ['draft', 'sent'])]
                        }"/>
-                <field name="warehouse_id" invisible="1"/>
+
+                <field name="user_id"
+                       widget="many2one_avatar_user"
+                       domain="[('share', '=', False), ('employee_ids.branch_city_id', '=', branch_id)]"
+                       options="{'no_create': True, 'no_quick_create': True, 'no_create_edit': True, 'no_open': True}"
+                       attrs="{
+                           'invisible': [('use_custom_form', '=', False)],
+                           'readonly': [('state', 'not in', ['draft', 'sent'])]
+                       }"/>
+
+                <field name="intake_id"
+                       options="{
+                           'no_create': True,
+                           'no_quick_create': True,
+                           'no_create_edit': True,
+                           'no_open': True
+                       }"
+                       attrs="{
+                           'invisible': [('use_custom_form', '=', False)],
+                           'required': [('use_custom_form', '=', True)],
+                           'readonly': [('state', 'not in', ['draft', 'sent'])]
+                       }"/>
+
+                <!-- Order line product domain အတွက် (class + စာအုပ်) -->
+                <field name="allowed_product_ids" invisible="1"/>
+
+                <field name="warehouse_id"/>
 
                 <field name="order_currency_id"
                        options="{
@@ -110,12 +107,6 @@
 
             </xpath>
 
-
-            <!-- ================================= -->
-            <!-- Custom Form Toggle                -->
-            <!-- Under Currency                    -->
-            <!-- ================================= -->
-
             <xpath expr="//field[@name='order_currency_id']"
                    position="after">
 
@@ -125,11 +116,6 @@
                        attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
 
             </xpath>
-
-
-            <!-- ================================= -->
-            <!-- Student Information               -->
-            <!-- ================================= -->
 
             <xpath expr="//group[@name='order_details']"
                    position="inside">
@@ -149,9 +135,6 @@
                 <field name="student_code"
                        attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
 
-                <!-- <field name="student_name"
-                       attrs="{'invisible': [('use_custom_form', '=', False)]}"/> -->
-
                 <field name="student_email"
                        attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
 
@@ -159,11 +142,6 @@
                        attrs="{'invisible': [('use_custom_form', '=', False)]}"/>
 
             </xpath>
-
-
-            <!-- ================================= -->
-            <!-- Expiration                        -->
-            <!-- ================================= -->
 
             <xpath expr="//field[@name='validity_date']"
                    position="attributes">
@@ -180,11 +158,6 @@
 
             </xpath>
 
-
-            <!-- ================================= -->
-            <!-- Quotation Date / Order Date       -->
-            <!-- ================================= -->
-
             <xpath expr="(//div[label[@for='date_order']])[1]"
                    position="attributes">
 
@@ -199,7 +172,6 @@
                 </attribute>
 
             </xpath>
-
 
             <xpath expr="(//div[label[@for='date_order']])[2]"
                    position="attributes">
@@ -216,7 +188,6 @@
 
             </xpath>
 
-
             <xpath expr="(//field[@name='date_order'])[1]"
                    position="attributes">
 
@@ -231,7 +202,6 @@
                 </attribute>
 
             </xpath>
-
 
             <xpath expr="(//field[@name='date_order'])[2]"
                    position="attributes">
@@ -249,11 +219,6 @@
 
             </xpath>
 
-
-            <!-- ================================= -->
-            <!-- Pricelist                         -->
-            <!-- ================================= -->
-
             <xpath expr="//label[@for='pricelist_id']"
                    position="attributes">
 
@@ -262,7 +227,6 @@
                 </attribute>
 
             </xpath>
-
 
             <xpath expr="//field[@name='pricelist_id']"
                    position="attributes">
@@ -276,11 +240,6 @@
 
             </xpath>
 
-
-            <!-- ================================= -->
-            <!-- Payment Terms                     -->
-            <!-- ================================= -->
-
             <xpath expr="//field[@name='payment_term_id']"
                    position="attributes">
 
@@ -290,41 +249,11 @@
 
             </xpath>
 
-
-            
-
-            <!-- <xpath expr="//field[@name='order_line']/tree/field[@name='product_id']"
-                   position="attributes">
-
-                <attribute name="options">
-                    {
-                        'no_open': True,
-                        'no_create': True,
-                        'no_quick_create': True,
-                        'no_create_edit': True
-                    }
-                </attribute>
-
-                <attribute name="domain">
-                    [
-                        ('sale_ok', '=', True),
-                        '|', '|',
-                        ('is_stationery', '=', True),
-                        ('categ_id.name', '=', 'Class'),
-                        ('categ_id.name', 'ilike', 'Uniform')
-                    ]
-                </attribute>
-
-            </xpath> -->
-
+            <!-- Order line product: stationery / uniform / intake ရဲ့ class + class ရဲ့ စာအုပ် -->
             <xpath expr="//field[@name='order_line']/tree/field[@name='product_id']" position="attributes">
                 <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
                 <attribute name="context">{'partner_id': parent.partner_id, 'quantity': product_uom_qty, 'pricelist': parent.pricelist_id, 'uom': product_uom, 'company_id': parent.company_id, 'warehouse': parent.warehouse_id}</attribute>
-                <attribute name="domain">[('sale_ok','=',True), '|','|', ('is_stationery','=',True), ('categ_id.name','=','Class'), ('categ_id.name','ilike','Uniform'), '|', ('type','=','service'), ('qty_available','>',0)]</attribute>
-            </xpath>
-
-
-            
+                <attribute name="domain">[('sale_ok','=',True), ('id','in',parent.allowed_product_ids), '|', ('type','=','service'), ('qty_available','>',0)]</attribute>            </xpath>
 
             <xpath expr="//field[@name='order_line']/tree/field[@name='tax_id']"
                    position="attributes">
@@ -340,15 +269,9 @@
 
             </xpath>
 
-
         </field>
 
     </record>
-
-
-    <!-- ========================================= -->
-    <!-- Sales Order Action                        -->
-    <!-- ========================================= -->
 
     <record id="action_language_school_sale_order"
             model="ir.actions.act_window">
@@ -357,7 +280,6 @@
         <field name="res_model">sale.order</field>
         <field name="view_mode">tree,form</field>
         <field name="context">{'school_sale_form': True}</field>
-
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create a new sale order
@@ -366,26 +288,28 @@
 
     </record>
 
-
-    <!-- ========================================= -->
-    <!-- Sales Order Tree View                     -->
-    <!-- ========================================= -->
+    <record id="view_order_tree_school" model="ir.ui.view">
+        <field name="name">sale.order.tree.school</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='activity_ids']" position="replace"/>
+            <xpath expr="//field[@name='company_id']" position="replace"/>
+        </field>
+    </record>
 
     <record id="action_language_school_sale_order_tree"
             model="ir.actions.act_window.view">
 
         <field name="sequence" eval="1"/>
         <field name="view_mode">tree</field>
-        <field name="view_id" ref="sale.view_order_tree"/>
+        <field name="view_id" ref="view_order_tree_school"/>
         <field name="act_window_id"
                ref="action_language_school_sale_order"/>
 
     </record>
-
-
-    <!-- ========================================= -->
-    <!-- Sales Order Form View                     -->
-    <!-- ========================================= -->
 
     <record id="action_language_school_sale_order_form"
             model="ir.actions.act_window.view">

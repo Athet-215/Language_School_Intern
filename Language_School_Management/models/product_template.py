@@ -31,6 +31,12 @@ class ProductTemplate(models.Model):
         store=True
     )
 
+    class_book_ids = fields.Many2many(
+        'product.product',
+        'class_book_rel', 'class_tmpl_id', 'book_id',
+        string='Books',
+        domain="[('is_class', '=', False)]")
+
     @api.depends('categ_id')
     def _compute_is_stationery(self):
         for rec in self:

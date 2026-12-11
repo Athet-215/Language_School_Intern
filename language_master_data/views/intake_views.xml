@@ -8,15 +8,27 @@
                 <field name="year" />
                 <field name="start_date" />
                 <field name="end_date" />
+                <field name="class_count"/>
+                <field name="branch_ids" widget="many2many_tags"/>
+                <field name="is_available" widget="boolean_toggle"/>
+
             </tree>
         </field>
+
     </record>
-    <record id="school_intake_view_form" model="ir.ui.view">
+        <record id="school_intake_view_form" model="ir.ui.view">
         <field name="name">school.intake.form</field>
         <field name="model">school.intake</field>
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_classes" type="object"
+                                class="oe_stat_button" icon="fa-graduation-cap"
+                                attrs="{'invisible': [('id', '=', False)]}">
+                            <field name="class_count" widget="statinfo" string="Join Class"/>
+                        </button>
+                    </div>
                     <group>
                         <group>
                             <field name="name" />
@@ -25,6 +37,9 @@
                         <group>
                             <field name="start_date" />
                             <field name="end_date" />
+                            <field name="is_available" widget="boolean_toggle"/>
+                            <field name="branch_ids" widget="many2many_tags" options="{'no_create': True}"/>
+
                         </group>
                     </group>
                 </sheet>
@@ -36,6 +51,7 @@
             </form>
         </field>
     </record>
+
     <record id="school_intake_view_search" model="ir.ui.view">
         <field name="name">school.intake.search</field>
         <field name="model">school.intake</field>
@@ -43,6 +59,9 @@
             <search>
                 <field name="name" />
                 <field name="year" />
+                <field name="branch_ids"/>
+                <filter string="Available" name="available" domain="[('is_available', '=', True)]"/>
+                <filter string="Not Available" name="not_available" domain="[('is_available', '=', False)]"/>
                 <group expand="0" string="Group By">
                     <filter string="Year" name="group_year" context="{'group_by': 'year'}" />
                 </group>

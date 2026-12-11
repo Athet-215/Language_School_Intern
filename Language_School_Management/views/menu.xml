@@ -21,6 +21,19 @@
         action="action_language_school_purchase_orders"
         sequence="2"/>
 
+    <menuitem 
+        id="menu_language_school_purchase_orders"
+        name="Purchase Orders"
+        parent="menu_language_school_purchase"
+        action="action_language_school_purchase_orders"
+        sequence="3"/>
+
+    <menuitem id="menu_language_school_vendors"
+          name="Vendors"
+          parent="menu_language_school_purchase"
+          action="action_language_school_vendors"
+          sequence="4"/>
+
     <!-- Product Parent -->
     <menuitem
         id="menu_language_school_product"
@@ -88,7 +101,7 @@
 
     <menuitem
         id="menu_language_customer"
-        name="Customer"
+        name="Customers"
         parent="menu_language_school_partners"
         action="action_language_customer"
         sequence="3"/>
