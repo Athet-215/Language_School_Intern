@@ -3,3 +3,9 @@ access_language_attendance_user,language.attendance.user,model_language_attendan
 
 access_language_work_schedule,access.language.work.schedule,model_language_work_schedule,base.group_user,1,1,1,1
 access_language_work_schedule_line,access.language.work.schedule.line,model_language_work_schedule_line,base.group_user,1,1,1,1
+access_language_student_attendance,access.language.student.attendance,model_language_student_attendance,base.group_user,1,1,1,1
+access_language_student_attendance_line,access.language.student.attendance.line,model_language_student_attendance_line,base.group_user,1,1,1,1
+access_language_teacher_attendance,access.language.teacher.attendance,model_language_teacher_attendance,base.group_user,1,1,1,1
+access_language_teacher_session,access.language.teacher.session,model_language_teacher_session,base.group_user,1,1,1,1
+access_language_teacher_payroll,access.language.teacher.payroll,model_language_teacher_payroll,base.group_user,1,1,1,1
+access_language_teacher_payroll_wizard,access.language.teacher.payroll.wizard,model_language_teacher_payroll_wizard,base.group_user,1,1,1,1

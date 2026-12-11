@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_language_teacher_session_tree" model="ir.ui.view">
+        <field name="name">language.teacher.session.tree</field>
+        <field name="model">language.teacher.session</field>
+        <field name="arch" type="xml">
+            <tree string="Teacher Hours" create="0" edit="0" delete="0"
+                  decoration-warning="is_replacement">
+                <field name="date"/>
+                <field name="teacher_id"/>
+                <field name="employment_type"/>
+                <field name="class_id"/>
+                <field name="period_text"/>
+                <field name="hours" widget="float_time" sum="Hours"/>
+                <field name="session_count" sum="Days"/>
+                <field name="is_replacement"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_session_pivot" model="ir.ui.view">
+        <field name="name">language.teacher.session.pivot</field>
+        <field name="model">language.teacher.session</field>
+        <field name="arch" type="xml">
+            <pivot string="Teacher Hours">
+                <field name="teacher_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="hours" type="measure" widget="float_time"/>
+                <field name="session_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_session_search" model="ir.ui.view">
+        <field name="name">language.teacher.session.search</field>
+        <field name="model">language.teacher.session</field>
+        <field name="arch" type="xml">
+            <search string="Teacher Hours">
+                <field name="teacher_id"/>
+                <field name="class_id"/>
+                <filter name="filter_full" string="Full Time" domain="[('employment_type', '=', 'full_time')]"/>
+                <filter name="filter_part" string="Part Time" domain="[('employment_type', '=', 'part_time')]"/>
+                <filter name="filter_replacement" string="Replacement" domain="[('is_replacement', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_type" string="Employment Type" context="{'group_by': 'employment_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_teacher_session" model="ir.actions.act_window">
+        <field name="name">Teacher Hours</field>
+        <field name="res_model">language.teacher.session</field>
+        <field name="view_mode">pivot,tree</field>
+    </record>
+
+    <menuitem id="menu_language_teacher_session"
+              name="Teacher Hours"
+              parent="menu_language_attendance_root"
+              action="action_language_teacher_session"
+              sequence="12"/>
+</odoo>

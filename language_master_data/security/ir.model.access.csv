@@ -21,8 +21,10 @@ access_school_level_user,school.level.user,model_school_level,base.group_user,1,
 access_school_level_manager,school.level.manager,model_school_level,base.group_system,1,1,1,1
 access_school_duration_user,school.duration.user,model_school_duration,base.group_user,1,0,0,0
 access_school_duration_manager,school.duration.manager,model_school_duration,base.group_system,1,1,1,1
-access_school_class_time_user,school.class.time.user,model_school_class_time,base.group_user,1,0,0,0
-access_school_class_time_manager,school.class.time.manager,model_school_class_time,base.group_system,1,1,1,1
 
 access_school_intake_user,school.intake.user,model_school_intake,base.group_user,1,0,0,0
 access_school_intake_manager,school.intake.manager,model_school_intake,base.group_system,1,1,1,1
+access_school_class_day_user,school.class.day.user,model_school_class_day,base.group_user,1,0,0,0
+access_school_class_day_manager,school.class.day.manager,model_school_class_day,base.group_system,1,1,1,1
+access_school_class_day_time_user,school.class.day.time.user,model_school_class_day_time,base.group_user,1,0,0,0
+access_school_class_day_time_manager,school.class.day.time.manager,model_school_class_day_time,base.group_system,1,1,1,1

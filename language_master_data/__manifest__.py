@@ -6,6 +6,7 @@
     'depends': ['base', 'mail'],
     'data': [
         'security/ir.model.access.csv',
+        'data/class_day_data.xml',
         'views/address_views.xml',
         'views/nrc_views.xml',
         'views/language_views.xml',

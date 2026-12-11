@@ -28,36 +28,44 @@
         <field name="res_model">school.duration</field>
         <field name="view_mode">tree,form</field>
     </record>
-    <record id="school_class_time_view_tree" model="ir.ui.view">
-        <field name="name">school.class.time.tree</field>
-        <field name="model">school.class.time</field>
+    <record id="school_class_day_view_tree" model="ir.ui.view">
+        <field name="name">school.class.day.tree</field>
+        <field name="model">school.class.day</field>
         <field name="arch" type="xml">
             <tree>
+                <field name="sequence" widget="handle" />
                 <field name="name" />
-                <field name="time_from" widget="float_time" />
-                <field name="time_to" widget="float_time" />
+                <field name="class_time" />
             </tree>
         </field>
     </record>
-    <record id="school_class_time_view_form" model="ir.ui.view">
-        <field name="name">school.class.time.form</field>
-        <field name="model">school.class.time</field>
+    <record id="school_class_day_view_form" model="ir.ui.view">
+        <field name="name">school.class.day.form</field>
+        <field name="model">school.class.day</field>
         <field name="arch" type="xml">
             <form>
                 <sheet>
                     <group>
                         <group>
-                            <field name="time_from" widget="float_time" />
-                            <field name="time_to" widget="float_time" />
+                            <field name="name" />
+                            <field name="sequence" />
                         </group>
                     </group>
+                    <separator string="Class Time (max 4)" />
+                    <field name="time_ids">
+                        <tree editable="bottom">
+                            <field name="time_from" widget="float_time" />
+                            <field name="time_to" widget="float_time" />
+                            <field name="name" />
+                        </tree>
+                    </field>
                 </sheet>
             </form>
         </field>
     </record>
-    <record id="school_class_time_action" model="ir.actions.act_window">
-        <field name="name">Class Time</field>
-        <field name="res_model">school.class.time</field>
+    <record id="school_class_day_action" model="ir.actions.act_window">
+        <field name="name">Class Date</field>
+        <field name="res_model">school.class.day</field>
         <field name="view_mode">tree,form</field>
     </record>
 </odoo>

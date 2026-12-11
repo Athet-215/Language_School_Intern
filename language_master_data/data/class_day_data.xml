@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <record id="class_day_sunday" model="school.class.day">
+        <field name="name">Sunday</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="class_day_monday" model="school.class.day">
+        <field name="name">Monday</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="class_day_tuesday" model="school.class.day">
+        <field name="name">Tuesday</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="class_day_wednesday" model="school.class.day">
+        <field name="name">Wednesday</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="class_day_thursday" model="school.class.day">
+        <field name="name">Thursday</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="class_day_friday" model="school.class.day">
+        <field name="name">Friday</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="class_day_saturday" model="school.class.day">
+        <field name="name">Saturday</field>
+        <field name="sequence">7</field>
+    </record>
+</odoo>

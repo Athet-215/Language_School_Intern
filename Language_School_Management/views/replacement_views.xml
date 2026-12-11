@@ -53,6 +53,10 @@
                             <field name="class_language_id"/>
                             <field name="class_level_id"/>
                             <field name="branch_city_id"/>
+                            <field name="class_start_date"
+                                   attrs="{'invisible': [('class_start_date', '=', False)]}"/>
+                            <field name="class_end_date"
+                                   attrs="{'invisible': [('class_end_date', '=', False)]}"/>
                             <field name="date"/>
                             <label for="time_from" string="Time"/>
                             <div class="o_row">

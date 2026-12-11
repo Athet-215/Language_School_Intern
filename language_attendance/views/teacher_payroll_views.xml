@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Teacher form: pay rates -->
+    <record id="view_language_teacher_form_payroll" model="ir.ui.view">
+        <field name="name">language.teacher.form.payroll</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="Language_School_Management.view_language_teacher_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='teacher_employment_type']" position="after">
+                <field name="teacher_hourly_rate"
+                       attrs="{'invisible': [('teacher_employment_type', '!=', 'part_time')]}"/>
+                <field name="teacher_monthly_salary"
+                       attrs="{'invisible': [('teacher_employment_type', '!=', 'full_time')]}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_payroll_tree" model="ir.ui.view">
+        <field name="name">language.teacher.payroll.tree</field>
+        <field name="model">language.teacher.payroll</field>
+        <field name="arch" type="xml">
+            <tree string="Teacher Payroll" create="0" decoration-success="state == 'confirmed'">
+                <field name="month"/>
+                <field name="teacher_id"/>
+                <field name="employment_type"/>
+                <field name="days" sum="Days"/>
+                <field name="hours" widget="float_time" sum="Hours"/>
+                <field name="replacement_hours" widget="float_time" optional="show"/>
+                <field name="hourly_rate" optional="show"/>
+                <field name="monthly_salary" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_payroll_form" model="ir.ui.view">
+        <field name="name">language.teacher.payroll.form</field>
+        <field name="model">language.teacher.payroll</field>
+        <field name="arch" type="xml">
+            <form string="Teacher Payroll" create="0">
+                <header>
+                    <button name="action_recompute" type="object" string="Recompute"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_draft" type="object" string="Set to Draft"
+                            attrs="{'invisible': [('state', '!=', 'confirmed')]}"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="teacher_id" options="{'no_create': True}"/>
+                            <field name="month"/>
+                            <field name="employment_type"/>
+                        </group>
+                        <group>
+                            <field name="days"/>
+                            <field name="hours" widget="float_time"/>
+                            <field name="replacement_hours" widget="float_time"/>
+                            <field name="hourly_rate"
+                                   attrs="{'invisible': [('employment_type', '!=', 'part_time')]}"/>
+                            <field name="monthly_salary"
+                                   attrs="{'invisible': [('employment_type', '!=', 'full_time')]}"/>
+                            <field name="amount" class="fw-bold"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_payroll_search" model="ir.ui.view">
+        <field name="name">language.teacher.payroll.search</field>
+        <field name="model">language.teacher.payroll</field>
+        <field name="arch" type="xml">
+            <search string="Teacher Payroll">
+                <field name="teacher_id"/>
+                <filter name="filter_full" string="Full Time" domain="[('employment_type', '=', 'full_time')]"/>
+                <filter name="filter_part" string="Part Time" domain="[('employment_type', '=', 'part_time')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_month" string="Month" context="{'group_by': 'month'}"/>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_type" string="Employment Type" context="{'group_by': 'employment_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_payroll_wizard_form" model="ir.ui.view">
+        <field name="name">language.teacher.payroll.wizard.form</field>
+        <field name="model">language.teacher.payroll.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Payroll">
+                <group><field name="date"/></group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_language_teacher_payroll_wizard" model="ir.actions.act_window">
+        <field name="name">Generate Payroll</field>
+        <field name="res_model">language.teacher.payroll.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_language_teacher_payroll" model="ir.actions.act_window">
+        <field name="name">Teacher Payroll</field>
+        <field name="res_model">language.teacher.payroll</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_language_teacher_payroll_generate"
+              name="Generate Payroll"
+              parent="Language_School_Management.menu_language_payroll"
+              action="action_language_teacher_payroll_wizard"
+              sequence="30"/>
+
+    <!-- Payroll > Teacher now opens the teacher payroll -->
+    <record id="Language_School_Management.menu_language_payroll_teacher" model="ir.ui.menu">
+        <field name="action" eval="'ir.actions.act_window,%d' % ref('action_language_teacher_payroll')"/>
+    </record>
+</odoo>

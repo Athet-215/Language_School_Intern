@@ -91,7 +91,7 @@
     </record>
 
     <record id="action_language_attendance" model="ir.actions.act_window">
-        <field name="name">Attendances</field>
+        <field name="name">Employee Attendance</field>
         <field name="res_model">language.attendance</field>
         <field name="view_mode">tree,form</field>
     </record>
@@ -103,8 +103,8 @@
               sequence="20"/>
 
     <menuitem id="menu_language_attendance"
-              name="Attendances"
+              name="Employee Attendance"
               parent="menu_language_attendance_root"
               action="action_language_attendance"
-              sequence="10"/>
+              sequence="15"/>
 </odoo>

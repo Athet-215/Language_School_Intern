@@ -47,10 +47,9 @@ class ProductTemplate(models.Model):
     class_end_date = fields.Date(string='End Date')
     class_duration = fields.Char(
         string='Duration', compute='_compute_class_duration', store=True)
-    class_time_from = fields.Selection(TIME_SELECTION, string='Class Time From')
-    class_time_from_ampm = fields.Selection(AMPM_SELECTION, string='From AM/PM')
-    class_time_to = fields.Selection(TIME_SELECTION, string='Class Time To')
-    class_time_to_ampm = fields.Selection(AMPM_SELECTION, string='To AM/PM')
+    class_day_ids = fields.Many2many(
+        'school.class.day', string='Class Date',
+        help='The days of the week this class is taught (Sunday - Saturday).')
     class_time = fields.Char(
         string='Class Time', compute='_compute_class_time', store=True)
     class_student_count = fields.Integer(compute='_compute_class_student_count')
@@ -104,17 +103,40 @@ class ProductTemplate(models.Model):
             else:
                 rec.class_duration = False
 
-    @api.depends('class_time_from', 'class_time_from_ampm',
-                 'class_time_to', 'class_time_to_ampm')
+    @api.depends('class_day_ids', 'class_day_ids.sequence', 'class_day_ids.time_ids',
+                 'class_day_ids.time_ids.time_from', 'class_day_ids.time_ids.time_to')
     def _compute_class_time(self):
+        """Schedule text, e.g. "Mon 8:00 AM - 9:00 AM, 9:00 AM - 10:00 AM | Tue ..."."""
         for rec in self:
-            if (rec.class_time_from and rec.class_time_from_ampm
-                    and rec.class_time_to and rec.class_time_to_ampm):
-                rec.class_time = '%s %s - %s %s' % (
-                    rec.class_time_from, rec.class_time_from_ampm,
-                    rec.class_time_to, rec.class_time_to_ampm)
-            else:
-                rec.class_time = False
+            parts = []
+            for day in rec.class_day_ids.sorted(lambda d: (d.sequence, d.id)):
+                times = ', '.join(day.time_ids.sorted('time_from').mapped('name'))
+                parts.append('%s %s' % (day.name[:3], times) if times else day.name[:3])
+            rec.class_time = ' | '.join(parts) if parts else False
+
+    def _get_class_periods(self):
+        """All class times (periods) of the selected class days, in week order."""
+        self.ensure_one()
+        periods = self.env['school.class.day.time']
+        for day in self.class_day_ids.sorted(lambda d: (d.sequence, d.id)):
+            periods |= day.time_ids.sorted('time_from')
+        return periods
+
+    def _get_class_dates(self):
+        """Every date from the class (intake) start to its end that falls on one of the
+        selected class days, e.g. every Monday and Tuesday of the intake."""
+        self.ensure_one()
+        start = self.class_start_date or self.class_intake_id.start_date
+        end = self.class_end_date or self.class_intake_id.end_date
+        if not (start and end and self.class_day_ids):
+            return []
+        weekdays = {int(d.weekday) for d in self.class_day_ids}
+        dates, day = [], start
+        while day <= end:
+            if day.weekday() in weekdays:
+                dates.append(day)
+            day += timedelta(days=1)
+        return dates
 
     @api.constrains('class_start_date', 'class_end_date')
     def _check_class_dates(self):

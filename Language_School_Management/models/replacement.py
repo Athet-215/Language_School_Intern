@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.misc import format_date
 
 
 def _to_float_time(value, ampm):
@@ -34,6 +35,9 @@ class LanguageReplacement(models.Model):
         related='class_id.class_level_id', string='Level', store=True)
     branch_city_id = fields.Many2one(
         related='class_id.class_city_id', string='Branch (City)', store=True)
+
+    class_start_date = fields.Date(related='class_id.class_start_date', string='Class Start Date')
+    class_end_date = fields.Date(related='class_id.class_end_date', string='Class End Date')
 
     date = fields.Date(string='Date', required=True, default=fields.Date.context_today, tracking=True)
     time_from = fields.Float(string='From')
@@ -77,12 +81,46 @@ class LanguageReplacement(models.Model):
         if not cls:
             return
         self.original_teacher_id = cls.class_teacher_id
-        if cls.class_time_from and cls.class_time_from_ampm:
-            self.time_from = _to_float_time(cls.class_time_from, cls.class_time_from_ampm)
-        if cls.class_time_to and cls.class_time_to_ampm:
-            self.time_to = _to_float_time(cls.class_time_to, cls.class_time_to_ampm)
+        periods = cls._get_class_periods()
+        if periods:
+            self.time_from = min(periods.mapped('time_from'))
+            self.time_to = max(periods.mapped('time_to'))
         if self.replacement_teacher_id == self.original_teacher_id:
             self.replacement_teacher_id = False
+        # keep the Date inside the class period
+        self.date = self._clamp_to_class_period(self.date, cls)
+
+    @api.model
+    def _clamp_to_class_period(self, date, cls):
+        """Return `date` moved to the nearest day of the class period when it is outside."""
+        if not date or not cls:
+            return date
+        if cls.class_start_date and date < cls.class_start_date:
+            return cls.class_start_date
+        if cls.class_end_date and date > cls.class_end_date:
+            return cls.class_end_date
+        return date
+
+    def _class_period_error(self, cls):
+        return _('The Date must be within the class period (%(start)s to %(end)s).') % {
+            'start': format_date(self.env, cls.class_start_date) if cls.class_start_date else '...',
+            'end': format_date(self.env, cls.class_end_date) if cls.class_end_date else '...',
+        }
+
+    @api.onchange('date')
+    def _onchange_date(self):
+        cls = self.class_id
+        if cls and self.date and self._clamp_to_class_period(self.date, cls) != self.date:
+            message = self._class_period_error(cls)
+            self.date = self._clamp_to_class_period(self.date, cls)
+            return {'warning': {'title': _('Invalid Date'), 'message': message}}
+
+    @api.constrains('date', 'class_id')
+    def _check_date_in_class_period(self):
+        for rec in self:
+            if rec.class_id and rec.date and \
+                    self._clamp_to_class_period(rec.date, rec.class_id) != rec.date:
+                raise ValidationError(self._class_period_error(rec.class_id))
 
     @api.constrains('original_teacher_id', 'replacement_teacher_id')
     def _check_teachers(self):

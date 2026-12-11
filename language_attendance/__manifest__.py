@@ -14,6 +14,11 @@
     'data': [
         'security/ir.model.access.csv',
         'views/attendance_views.xml',
+        'views/student_attendance_views.xml',
+        'views/teacher_attendance_views.xml',
+        'views/teacher_session_views.xml',
+        'views/teacher_payroll_views.xml',
+        'views/class_attendance_button.xml',
         'views/work_schedule_views.xml',
         'views/menu.xml',
     ],

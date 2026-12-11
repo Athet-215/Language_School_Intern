@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The grid opened from the Class: Teacher Name + one column per class date -->
+    <record id="view_language_teacher_attendance_grid" model="ir.ui.view">
+        <field name="name">language.teacher.attendance.grid</field>
+        <field name="model">language.teacher.attendance</field>
+        <field name="arch" type="xml">
+            <tree string="Teacher Attendance" editable="bottom" create="0" delete="0">
+                <field name="teacher_id" readonly="1" options="{'no_open': True}"/>
+                <field name="d1"/>
+                <field name="d2"/>
+                <field name="d3"/>
+                <field name="d4"/>
+                <field name="d5"/>
+                <field name="d6"/>
+                <field name="d7"/>
+                <field name="d8"/>
+                <field name="d9"/>
+                <field name="d10"/>
+                <field name="d11"/>
+                <field name="d12"/>
+                <field name="d13"/>
+                <field name="d14"/>
+                <field name="d15"/>
+                <field name="d16"/>
+                <field name="d17"/>
+                <field name="d18"/>
+                <field name="d19"/>
+                <field name="d20"/>
+                <field name="d21"/>
+                <field name="d22"/>
+                <field name="d23"/>
+                <field name="d24"/>
+                <field name="d25"/>
+                <field name="d26"/>
+                <field name="d27"/>
+                <field name="d28"/>
+                <field name="d29"/>
+                <field name="d30"/>
+                <field name="d31"/>
+                <field name="d32"/>
+                <field name="d33"/>
+                <field name="d34"/>
+                <field name="d35"/>
+                <field name="d36"/>
+                <field name="d37"/>
+                <field name="d38"/>
+                <field name="d39"/>
+                <field name="d40"/>
+                <field name="present_count" readonly="1"/>
+                <field name="remark" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_attendance_tree" model="ir.ui.view">
+        <field name="name">language.teacher.attendance.tree</field>
+        <field name="model">language.teacher.attendance</field>
+        <field name="arch" type="xml">
+            <tree string="Teacher Attendance" create="0" delete="0">
+                <field name="class_id"/>
+                <field name="teacher_id"/>
+                <field name="is_replacement"/>
+                <field name="present_count"/>
+                <field name="remark"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_teacher_attendance_search" model="ir.ui.view">
+        <field name="name">language.teacher.attendance.search</field>
+        <field name="model">language.teacher.attendance</field>
+        <field name="arch" type="xml">
+            <search string="Teacher Attendance">
+                <field name="class_id"/>
+                <field name="teacher_id"/>
+                <filter name="filter_replacement" string="Replacement" domain="[('is_replacement', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_language_teacher_attendance" model="ir.actions.act_window">
+        <field name="name">Teacher Attendance</field>
+        <field name="res_model">language.teacher.attendance</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'search_default_group_class': 1}</field>
+    </record>
+
+    <menuitem id="menu_language_teacher_attendance"
+              name="Teacher Attendance"
+              parent="menu_language_attendance_root"
+              action="action_language_teacher_attendance"
+              sequence="10"/>
+
+    <!-- Replacement form: jump to the teacher attendance of the class -->
+    <record id="view_language_replacement_form_attendance" model="ir.ui.view">
+        <field name="name">language.replacement.form.attendance</field>
+        <field name="model">language.replacement</field>
+        <field name="inherit_id" ref="Language_School_Management.view_language_replacement_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_view_teacher_attendance" type="object"
+                        string="Teacher Attendance" attrs="{'invisible': [('class_id', '=', False)]}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
