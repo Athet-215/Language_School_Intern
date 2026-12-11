@@ -51,7 +51,7 @@ class LanguageTeacherAttendance(models.Model):
     @api.model
     def _get_replacements(self, cls):
         """{date: replacement teacher} of the class (cancelled replacements are ignored)."""
-        repls = self.env['language.replacement'].search([
+        repls = self.env['language.replacement'].sudo().search([
             ('class_id', '=', cls.id), ('state', '!=', 'cancelled')], order='date, id')
         return {r.date: r.replacement_teacher_id for r in repls}
 
@@ -98,15 +98,17 @@ class LanguageTeacherAttendance(models.Model):
     # -------------------------------------------------------------- sessions
     def _sync_sessions(self):
         """Keep one language.teacher.session per ticked date (the base of the payroll)."""
-        Session = self.env['language.teacher.session']
+        Session = self.env['language.teacher.session'].sudo()
         for rec in self:
             dates = rec.class_id._get_class_dates()
             ticked = {dates[i - 1] for i in range(1, min(len(dates), MAX_DATES) + 1)
                       if rec['d%d' % i]}
             sessions = Session.search([
                 ('class_id', '=', rec.class_id.id), ('teacher_id', '=', rec.teacher_id.id)])
-            sessions.filtered(lambda s: s.date not in ticked).unlink()
-            have = set(sessions.mapped('date'))
+            stale = sessions.filtered(lambda s: s.date not in ticked)
+            keep = sessions - stale
+            stale.unlink()
+            have = set(keep.mapped('date'))
             repls = self._get_replacements(rec.class_id)
             vals = []
             for day in sorted(ticked - have):
@@ -145,7 +147,7 @@ class LanguageTeacherAttendance(models.Model):
             [t.id for t in self._get_replacements(cls).values()])
         existing = self.search([('class_id', '=', cls.id)]).mapped('teacher_id')
         for teacher in teachers - existing:
-            self.create({
+            self.sudo().create({
                 'class_id': cls.id, 'teacher_id': teacher.id,
                 'is_replacement': teacher != cls.class_teacher_id})
 

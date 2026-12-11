@@ -49,16 +49,25 @@ class LanguageStudentAttendance(models.Model):
         related='class_id.class_intake_id', string='Intake', readonly=True)
     date = fields.Date(
         string='Created On', default=fields.Date.context_today, readonly=True)
+    # One person only: the Student Service of the Class. Change it in the Class and every
+    # Student Attendance of that class follows.
     student_service_id = fields.Many2one(
-        'hr.employee', string='Student Service', tracking=True)
+        related='class_id.class_student_service_id', string='Student Service',
+        store=True, readonly=True)
+    # "Filled By" is that same Student Service's login (the creator only if the class has none).
     user_id = fields.Many2one(
-        'res.users', string='Filled By', default=lambda self: self.env.user, readonly=True)
+        'res.users', string='Filled By', compute='_compute_user_id', store=True, readonly=True)
     state = fields.Selection(
         [('draft', 'Draft'), ('done', 'Done')], default='draft', tracking=True)
     line_ids = fields.One2many(
         'language.student.attendance.line', 'sheet_id', string='Students')
     student_count = fields.Integer(compute='_compute_counts')
     date_count = fields.Integer(string='Class Days', compute='_compute_counts')
+
+    @api.depends('student_service_id', 'student_service_id.user_id')
+    def _compute_user_id(self):
+        for rec in self:
+            rec.user_id = rec.student_service_id.user_id or rec.user_id or self.env.user
 
     @api.depends('class_id')
     def _compute_name(self):
@@ -81,7 +90,7 @@ class LanguageStudentAttendance(models.Model):
             vals = [{'sheet_id': rec.id, 'student_id': e.student_id.id}
                     for e in enrollments if e.student_id not in existing]
             if vals:
-                self.env['language.student.attendance.line'].create(vals)
+                self.env['language.student.attendance.line'].sudo().create(vals)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -93,10 +102,7 @@ class LanguageStudentAttendance(models.Model):
     def _get_or_create_for_class(self, cls):
         sheet = self.search([('class_id', '=', cls.id)], limit=1)
         if not sheet:
-            sheet = self.create({
-                'class_id': cls.id,
-                'student_service_id': cls.class_student_service_id.id,
-            })
+            sheet = self.sudo().create({'class_id': cls.id})
         return sheet
 
     def action_load_students(self):

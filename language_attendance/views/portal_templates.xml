@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= /my home: entries (students only) ================= -->
+    <template id="portal_my_home_student" name="Student portal entries"
+              inherit_id="portal.portal_my_home" priority="40">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-if="is_student_portal">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">My Classes</t>
+                    <t t-set="url" t-value="'/my/student/classes'"/>
+                    <t t-set="placeholder_count" t-value="'student_class_count'"/>
+                </t>
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">My Attendance</t>
+                    <t t-set="url" t-value="'/my/student/attendance'"/>
+                </t>
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">My Teachers</t>
+                    <t t-set="url" t-value="'/my/student/teachers'"/>
+                </t>
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">My Invoices</t>
+                    <t t-set="url" t-value="'/my/student/invoices'"/>
+                    <t t-set="placeholder_count" t-value="'student_invoice_count'"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ================= My Classes ================= -->
+    <template id="portal_student_classes" name="My Classes">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-3">My Classes</h3>
+            <p><a href="/my">&#8592; Back</a></p>
+            <t t-if="not enrollments">
+                <p class="alert alert-info">You have not joined any class yet.</p>
+            </t>
+            <div t-else="" class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Class</th>
+                            <th>Language</th>
+                            <th>Level</th>
+                            <th>Teacher</th>
+                            <th>Schedule</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="enrollments" t-as="enr">
+                            <tr>
+                                <td>
+                                    <span t-esc="enr.class_id.name"/>
+                                    <small class="text-muted d-block" t-esc="enr.class_id.class_code"/>
+                                </td>
+                                <td t-esc="enr.class_id.class_language_id.name"/>
+                                <td t-esc="enr.class_id.class_level_id.name"/>
+                                <td t-esc="enr.class_id.class_teacher_id.name"/>
+                                <td t-esc="enr.class_id.class_time"/>
+                                <td><span t-esc="enr.class_id.class_start_date" t-options='{"widget": "date"}'/></td>
+                                <td><span t-esc="enr.class_id.class_end_date" t-options='{"widget": "date"}'/></td>
+                                <td>
+                                    <span t-if="enr.state == 'completed'" class="badge badge-info">Completed</span>
+                                    <span t-else="" class="badge badge-success">Enrolled</span>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- ================= My Teachers ================= -->
+    <template id="portal_student_teachers" name="My Teachers">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-3">My Teachers</h3>
+            <p><a href="/my">&#8592; Back</a></p>
+            <t t-if="not teachers">
+                <p class="alert alert-info">No teacher yet.</p>
+            </t>
+            <div t-else="" class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Teacher</th>
+                            <th>Teacher ID</th>
+                            <th>Languages</th>
+                            <th>Class</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="teachers" t-as="item">
+                            <tr>
+                                <td t-esc="item[0].name"/>
+                                <td t-esc="item[0].teacher_code"/>
+                                <td t-esc="', '.join(item[0].teacher_language_ids.mapped('name'))"/>
+                                <td t-esc="', '.join(item[1].mapped('name'))"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- ================= My Attendance ================= -->
+    <template id="portal_student_attendance" name="My Attendance">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-3">My Attendance</h3>
+            <p><a href="/my">&#8592; Back</a></p>
+            <t t-if="not blocks">
+                <p class="alert alert-info">You have not joined any class yet.</p>
+            </t>
+            <t t-foreach="blocks" t-as="block">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <strong t-esc="block['cls'].name"/>
+                        <small class="text-muted" t-esc="block['cls'].class_code"/>
+                        <span class="float-right badge badge-secondary">
+                            Present <t t-esc="block['present']"/> / <t t-esc="block['held']"/>
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Day</th>
+                                    <th>Attendance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="block['rows']" t-as="row">
+                                    <tr>
+                                        <td t-esc="row['date']"/>
+                                        <td t-esc="row['weekday']"/>
+                                        <td>
+                                            <span t-if="row['status'] == 'present'" class="badge badge-success">Present</span>
+                                            <span t-elif="row['status'] == 'absent'" class="badge badge-danger">Absent</span>
+                                            <span t-elif="row['status'] == 'upcoming'" class="text-muted">Upcoming</span>
+                                            <span t-else="" class="text-muted">Not recorded yet</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ================= My Invoices ================= -->
+    <template id="portal_student_invoices" name="My Invoices">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-3">My Invoices</h3>
+            <p><a href="/my">&#8592; Back</a></p>
+            <t t-if="not rows">
+                <p class="alert alert-info">There is no invoice yet.</p>
+            </t>
+            <div t-else="" class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Date</th>
+                            <th>Due Date</th>
+                            <th class="text-right">Total</th>
+                            <th class="text-right">Amount Due</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="rows" t-as="row">
+                            <tr>
+                                <td><a t-att-href="row['url']"><span t-esc="row['inv'].name"/></a></td>
+                                <td><span t-esc="row['inv'].invoice_date" t-options='{"widget": "date"}'/></td>
+                                <td><span t-esc="row['inv'].invoice_date_due" t-options='{"widget": "date"}'/></td>
+                                <td class="text-right">
+                                    <span t-esc="row['inv'].amount_total"
+                                          t-options='{"widget": "monetary", "display_currency": row["inv"].currency_id}'/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-esc="row['inv'].amount_residual"
+                                          t-options='{"widget": "monetary", "display_currency": row["inv"].currency_id}'/>
+                                </td>
+                                <td t-esc="row['payment']"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

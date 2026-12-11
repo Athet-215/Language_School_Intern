@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Employee > Action > Create User -->
+    <record id="action_language_employee_create_user" model="ir.actions.server">
+        <field name="name">Create User</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_user()</field>
+    </record>
+
+    <!-- Students > Action > Create User (the student's Employee record is used) -->
+    <record id="action_language_student_create_user" model="ir.actions.server">
+        <field name="name">Create User</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">students = records.filtered('is_student')
+students._create_employee()
+action = students.mapped('school_employee_id').action_create_user()</field>
+    </record>
+
+    <!-- Language School > Employees is a folder. An old version of it had an action that
+         stays in the database and hides the whole folder from users without that access. -->
+    <record id="Language_School_Management.menu_language_employee" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
+</odoo>
