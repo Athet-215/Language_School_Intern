@@ -49,25 +49,18 @@ class LanguageStudentAttendance(models.Model):
         related='class_id.class_intake_id', string='Intake', readonly=True)
     date = fields.Date(
         string='Created On', default=fields.Date.context_today, readonly=True)
-    # One person only: the Student Service of the Class. Change it in the Class and every
-    # Student Attendance of that class follows.
     student_service_id = fields.Many2one(
-        related='class_id.class_student_service_id', string='Student Service',
-        store=True, readonly=True)
-    # "Filled By" is that same Student Service's login (the creator only if the class has none).
+        'hr.employee', string='Student Service', tracking=True)
     user_id = fields.Many2one(
-        'res.users', string='Filled By', compute='_compute_user_id', store=True, readonly=True)
+        'res.users', string='Filled By', default=lambda self: self.env.user, readonly=True)
     state = fields.Selection(
         [('draft', 'Draft'), ('done', 'Done')], default='draft', tracking=True)
     line_ids = fields.One2many(
         'language.student.attendance.line', 'sheet_id', string='Students')
     student_count = fields.Integer(compute='_compute_counts')
     date_count = fields.Integer(string='Class Days', compute='_compute_counts')
-
-    @api.depends('student_service_id', 'student_service_id.user_id')
-    def _compute_user_id(self):
-        for rec in self:
-            rec.user_id = rec.student_service_id.user_id or rec.user_id or self.env.user
+    start_date = fields.Date(string='Start Date', compute='_compute_counts')
+    end_date = fields.Date(string='End Date', compute='_compute_counts')
 
     @api.depends('class_id')
     def _compute_name(self):
@@ -79,7 +72,10 @@ class LanguageStudentAttendance(models.Model):
     def _compute_counts(self):
         for rec in self:
             rec.student_count = len(rec.line_ids)
-            rec.date_count = len(rec.class_id._get_class_dates()) if rec.class_id else 0
+            dates = rec.class_id._get_class_dates() if rec.class_id else []
+            rec.date_count = len(dates)
+            rec.start_date = dates[0] if dates else False
+            rec.end_date = dates[-1] if dates else False
 
     def _sync_students(self):
         """Add every enrolled student of the class that is not in the book yet."""
@@ -90,7 +86,10 @@ class LanguageStudentAttendance(models.Model):
             vals = [{'sheet_id': rec.id, 'student_id': e.student_id.id}
                     for e in enrollments if e.student_id not in existing]
             if vals:
-                self.env['language.student.attendance.line'].sudo().create(vals)
+                new_lines = self.env['language.student.attendance.line'].sudo().create(vals)
+                new_lines._auto_tick(force=True)
+            # students already in the book: tick the class days that have come since
+            rec.line_ids._auto_tick()
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -102,8 +101,15 @@ class LanguageStudentAttendance(models.Model):
     def _get_or_create_for_class(self, cls):
         sheet = self.search([('class_id', '=', cls.id)], limit=1)
         if not sheet:
-            sheet = self.sudo().create({'class_id': cls.id})
+            sheet = self.sudo().create({
+                'class_id': cls.id,
+                'student_service_id': cls.class_student_service_id.id,
+            })
         return sheet
+
+    @api.model
+    def _cron_auto_tick(self):
+        self.search([('state', '=', 'draft')])._sync_students()
 
     def action_load_students(self):
         self._sync_students()
@@ -148,6 +154,11 @@ class LanguageStudentAttendanceLine(models.Model):
         'res.partner', string='Student Name', required=True, domain=[('is_student', '=', True)])
     student_code = fields.Char(related='student_id.student_code', string='Student ID', store=True)
     present_count = fields.Integer(string='Present', compute='_compute_present', store=True)
+    absent_count = fields.Integer(string='Absent', compute='_compute_percent')
+    total_days = fields.Integer(string='Class Days', compute='_compute_percent')
+    present_percent = fields.Float(string='Present %', compute='_compute_percent')
+    # last day up to which the automatic tick was done (empty = old line, never auto-ticked)
+    auto_date = fields.Date(string='Auto Ticked Until', readonly=True, copy=False)
 
     # d1 ... dN: one tick per class date; the column title is the date itself
     # (set in fields_view_get from the class)
@@ -164,6 +175,51 @@ class LanguageStudentAttendanceLine(models.Model):
     def _compute_present(self):
         for rec in self:
             rec.present_count = sum(1 for i in range(1, MAX_DATES + 1) if rec['d%d' % i])
+
+    @api.depends(*(['d%d' % i for i in range(1, MAX_DATES + 1)] + [
+        'sheet_id.class_id.class_day_ids', 'sheet_id.class_id.class_start_date',
+        'sheet_id.class_id.class_end_date', 'sheet_id.class_id.class_intake_id']))
+    def _compute_percent(self):
+        """Present % = present days / all class days of the class.
+        Absent = class days that have already passed and were not ticked."""
+        today = fields.Date.context_today(self)
+        cache = {}
+        for rec in self:
+            cls = rec.sheet_id.class_id
+            if cls.id not in cache:
+                cache[cls.id] = cls._get_class_dates()[:MAX_DATES] if cls else []
+            dates = cache[cls.id]
+            total = len(dates)
+            present = sum(1 for i in range(1, total + 1) if rec['d%d' % i])
+            held = sum(1 for d in dates if d <= today)
+            rec.total_days = total
+            rec.present_percent = (present / total) if total else 0.0
+            rec.absent_count = max(held - present, 0)
+
+    def _auto_tick(self, force=False):
+        """Every enrolled student is Present by default: tick each class day up to today.
+        The attendance person only unticks
+        the students who were absent. Days that were already handled are never re-ticked,
+        so an unticked (absent) day stays absent."""
+        today = fields.Date.context_today(self)
+        for line in self.sudo():
+            if not force and not line.auto_date:
+                # old line: keep what was filled by hand, but a line with no tick at all
+                # was never filled, so it is treated like a new one
+                if any(line['d%d' % i] for i in range(1, MAX_DATES + 1)):
+                    continue
+            if not force and line.auto_date and line.auto_date >= today:
+                continue
+            dates = line.sheet_id.class_id._get_class_dates()[:MAX_DATES]
+            vals = {}
+            for i, day in enumerate(dates, 1):
+                if day > today:
+                    break
+                if line.auto_date and day <= line.auto_date:
+                    continue
+                vals['d%d' % i] = True
+            vals['auto_date'] = today
+            line.write(vals)
 
     @api.model
     def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):

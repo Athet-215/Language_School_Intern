@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 # flag -> (code field, ir.sequence code)
 CODE_FLAGS = {
@@ -21,6 +22,7 @@ class ResPartner(models.Model):
 
     # ---- IDs -------------------------------------------------------------
     student_code = fields.Char(string='Student ID', readonly=True, copy=False)
+    is_suspended = fields.Boolean(string='Suspended', copy=False, tracking=True)
     teacher_code = fields.Char(string='Teacher ID', readonly=True, copy=False)
     customer_code = fields.Char(string='Customer ID', readonly=True, copy=False)
     school_employee_id = fields.Many2one(
@@ -207,6 +209,38 @@ class ResPartner(models.Model):
         for rec in self:
             rec.student_names = ', '.join(
                 '%s %s' % (s.student_code or '', s.name or '') for s in rec.student_ids) or False
+
+    @api.model
+    def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
+        """Suspend / Unsuspend are bound to res.partner (Odoo can only bind per model),
+        so they are removed from the Action menu of every list except the Student list."""
+        res = super().fields_view_get(
+            view_id=view_id, view_type=view_type, toolbar=toolbar, submenu=submenu)
+        if toolbar and view_type == 'tree' and res.get('toolbar', {}).get('action'):
+            student_view = self.env.ref(
+                'Language_School_Management.view_language_student_tree',
+                raise_if_not_found=False)
+            if not student_view or res.get('view_id') != student_view.id:
+                hide = set()
+                for xmlid in ('action_server_student_suspend', 'action_server_student_unsuspend'):
+                    act = self.env.ref(
+                        'Language_School_Management.' + xmlid, raise_if_not_found=False)
+                    if act:
+                        hide.add(act.id)
+                res['toolbar']['action'] = [
+                    a for a in res['toolbar']['action'] if a.get('id') not in hide]
+        return res
+
+    def action_suspend(self):
+        """Action > Suspend (Student list). The student turns red in the list. Nothing else
+        is blocked: a suspended student can still join / attend other classes."""
+        students = self.filtered('is_student')
+        if not students:
+            raise UserError(_('Please select students.'))
+        students.write({'is_suspended': True})
+
+    def action_unsuspend(self):
+        self.filtered('is_student').write({'is_suspended': False})
 
     def action_view_enrollments(self):
         """Joined Class button: list the student's classes. Create opens the

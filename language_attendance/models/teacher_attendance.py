@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -22,8 +24,11 @@ class LanguageTeacherAttendance(models.Model):
         'res.partner', string='Teacher Name', required=True,
         domain=[('is_teacher', '=', True)])
     is_replacement = fields.Boolean(string='Replacement', default=False)
+    present_percent = fields.Float(string='Present %', compute='_compute_percent')
     remark = fields.Char(string='Remark', compute='_compute_remark')
     present_count = fields.Integer(string='Present', compute='_compute_present', store=True)
+    # last day (before today) already ticked automatically; empty = old row
+    auto_date = fields.Date(string='Auto Ticked Until', readonly=True, copy=False)
     # kept for the old records; not used any more
     date = fields.Date(string='Created On', default=fields.Date.context_today, readonly=True)
 
@@ -46,6 +51,25 @@ class LanguageTeacherAttendance(models.Model):
     def _compute_present(self):
         for rec in self:
             rec.present_count = sum(1 for i in range(1, MAX_DATES + 1) if rec['d%d' % i])
+
+    @api.depends(*(['d%d' % i for i in range(1, MAX_DATES + 1)] + [
+        'class_id.class_teacher_id', 'class_id.class_day_ids',
+        'class_id.class_start_date', 'class_id.class_end_date', 'class_id.class_intake_id']))
+    def _compute_percent(self):
+        """Present % = days taught / days this teacher was on duty (the class days that
+        are not covered by another teacher's Replacement)."""
+        cache = {}
+        for rec in self:
+            cls = rec.class_id
+            if cls.id not in cache:
+                cache[cls.id] = (
+                    cls._get_class_dates()[:MAX_DATES] if cls else [],
+                    self._get_replacements(cls) if cls else {})
+            dates, repls = cache[cls.id]
+            duty = [i for i, day in enumerate(dates, 1)
+                    if self._duty_teacher(cls, day, repls) == rec.teacher_id]
+            present = sum(1 for i in duty if rec['d%d' % i])
+            rec.present_percent = (present / len(duty)) if duty else 0.0
 
     # ------------------------------------------------------------------ duty
     @api.model
@@ -151,6 +175,57 @@ class LanguageTeacherAttendance(models.Model):
                 'class_id': cls.id, 'teacher_id': teacher.id,
                 'is_replacement': teacher != cls.class_teacher_id})
 
+    # ------------------------------------------------------------- auto tick
+    @api.model
+    def _auto_tick_class(self, cls):
+        """The teacher on duty is Present by default: every class day BEFORE today is
+        ticked for the replacement teacher (if there is a Replacement that day), otherwise
+        for the class teacher. The attendance person only unticks a day that was not taught.
+        A day that was already handled is never ticked again."""
+        dates = cls._get_class_dates()[:MAX_DATES]
+        last = fields.Date.context_today(self) - timedelta(days=1)
+        repls = self._get_replacements(cls)
+        for row in self.sudo().search([('class_id', '=', cls.id)]):
+            if row.auto_date and row.auto_date >= last:
+                continue
+            if not row.auto_date and any(row['d%d' % i] for i in range(1, MAX_DATES + 1)):
+                continue                      # old row filled by hand: keep it
+            vals = {}
+            for i, day in enumerate(dates, 1):
+                if day > last:
+                    break
+                if row.auto_date and day <= row.auto_date:
+                    continue
+                if self._duty_teacher(cls, day, repls) == row.teacher_id:
+                    vals['d%d' % i] = True
+            vals['auto_date'] = last
+            row.write(vals)
+
+    @api.model
+    def _set_duty_tick(self, cls, date):
+        """A Replacement was added, changed, cancelled or deleted for this date: the
+        teacher on duty is ticked and the other teachers of the class are unticked."""
+        dates = cls._get_class_dates()[:MAX_DATES]
+        last = fields.Date.context_today(self) - timedelta(days=1)
+        if date not in dates or date > last:
+            return
+        idx = dates.index(date) + 1
+        self._sync_class(cls)
+        duty = self._duty_teacher(cls, date)
+        for row in self.sudo().search([('class_id', '=', cls.id)]):
+            want = row.teacher_id == duty
+            if bool(row['d%d' % idx]) != want:
+                row.write({'d%d' % idx: want})
+
+    @api.model
+    def _cron_auto_tick(self):
+        classes = self.env['product.template'].sudo().search([
+            ('is_class', '=', True), ('class_teacher_id', '!=', False)])
+        for cls in classes:
+            if cls._get_class_dates():
+                self._sync_class(cls)
+                self._auto_tick_class(cls)
+
     @api.model
     def action_open_class(self, cls):
         if not cls._get_class_dates():
@@ -160,6 +235,7 @@ class LanguageTeacherAttendance(models.Model):
         if not cls.class_teacher_id:
             raise UserError(_('Select the Teacher of the class first.'))
         self._sync_class(cls)
+        self._auto_tick_class(cls)
         view = self.env.ref('language_attendance.view_language_teacher_attendance_grid')
         return {
             'type': 'ir.actions.act_window',

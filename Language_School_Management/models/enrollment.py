@@ -20,6 +20,9 @@ class LanguageEnrollment(models.Model):
         ('cancelled', 'Cancelled'),
     ], string='Status', default='enrolled', required=True)
 
+    student_code = fields.Char(related='student_id.student_code', string='Student ID')
+    student_phone = fields.Char(related='student_id.phone', string='Phone')
+
     class_language_id = fields.Many2one(related='class_id.class_language_id', string='Language')
     class_level_id = fields.Many2one(related='class_id.class_level_id', string='Level')
     class_teacher_id = fields.Many2one(related='class_id.class_teacher_id', string='Teacher')

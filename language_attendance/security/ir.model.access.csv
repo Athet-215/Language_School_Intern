@@ -9,3 +9,5 @@ access_language_teacher_attendance,access.language.teacher.attendance,model_lang
 access_language_teacher_session,access.language.teacher.session,model_language_teacher_session,base.group_user,1,1,1,1
 access_language_teacher_payroll,access.language.teacher.payroll,model_language_teacher_payroll,base.group_user,1,1,1,1
 access_language_teacher_payroll_wizard,access.language.teacher.payroll.wizard,model_language_teacher_payroll_wizard,base.group_user,1,1,1,1
+
+access_language_attendance_report_wizard,access.language.attendance.report.wizard,model_language_attendance_report_wizard,base.group_user,1,1,1,1

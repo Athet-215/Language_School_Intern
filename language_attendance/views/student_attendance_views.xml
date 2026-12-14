@@ -47,7 +47,7 @@
                 <field name="d38"/>
                 <field name="d39"/>
                 <field name="d40"/>
-                <field name="present_count" readonly="1"/>
+                <field name="present_percent" widget="percentage"/>
             </tree>
         </field>
     </record>
@@ -59,7 +59,7 @@
             <tree string="Students" create="0" delete="0">
                 <field name="class_id"/>
                 <field name="student_id"/>
-                <field name="present_count"/>
+                <field name="present_percent" widget="percentage"/>
             </tree>
         </field>
     </record>
@@ -72,6 +72,8 @@
                 <field name="name"/>
                 <field name="class_id"/>
                 <field name="class_intake_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
                 <field name="class_teacher_id"/>
                 <field name="student_service_id"/>
                 <field name="student_count"/>
@@ -89,8 +91,8 @@
                 <header>
                     <button name="action_open_attendance" type="object" string="Open Attendance"
                             class="btn-primary" attrs="{'invisible': [('id', '=', False)]}"/>
-                    <!-- <button name="action_load_students" type="object" string="Load Students"
-                            attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'draft')]}"/> -->
+                    <button name="action_load_students" type="object" string="Load Students"
+                            attrs="{'invisible': ['|', ('id', '=', False), ('state', '!=', 'draft')]}"/>
                     <button name="action_done" type="object" string="Done"
                             attrs="{'invisible': [('state', '!=', 'draft')]}"/>
                     <button name="action_draft" type="object" string="Set to Draft"
@@ -108,6 +110,8 @@
                                    attrs="{'readonly': [('id', '!=', False)]}"/>
                             <field name="class_intake_id"/>
                             <field name="class_day_ids" widget="many2many_tags"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
                             <field name="date_count"/>
                         </group>
                         <group>
@@ -122,7 +126,7 @@
                             <field name="line_ids" readonly="1">
                                 <tree>
                                     <field name="student_id"/>
-                                    <field name="present_count"/>
+                                    <field name="present_percent" widget="percentage"/>
                                 </tree>
                             </field>
                         </page>

@@ -1,5 +1,132 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- The Attendance menu is defined in attendance_views.xml
-         (Language School > Employees > Attendance) -->
+    <!-- ======================================================================
+         Language School menu layout
+
+         Class Activities
+            Attendance
+               Student Attendance
+               Teacher Attendance
+               Teacher Hours
+            Leave
+               Student Leave
+               Teacher Leave
+         Employees
+            Employee List
+            Employee Attendance
+            Payroll
+               Employee
+               Teacher
+               Generate Payroll
+            Work Schedule
+
+         Leave uses the Leave Type / Leave Form of Master Data > Leave.
+         This file is loaded last, so it only moves the menus defined elsewhere.
+         ====================================================================== -->
+
+    <menuitem id="menu_language_class_activities"
+              name="Class Activities"
+              parent="Language_School_Management.menu_language_school_root"
+              sequence="15"/>
+
+    <!-- Attendance (Student Attendance, Teacher Attendance, Teacher Hours) -->
+    <record id="menu_language_attendance_root" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_language_class_activities"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <!-- Leave: was an empty placeholder under Employees -->
+    <record id="Language_School_Management.menu_language_leave" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_language_class_activities"/>
+        <field name="action" eval="False"/>
+        <field name="sequence">20</field>
+    </record>
+
+    <!-- Employees: Employee List, Employee Attendance, Payroll, Work Schedule -->
+    <record id="menu_language_attendance" model="ir.ui.menu">
+        <field name="name">Employee Attendance</field>
+        <field name="parent_id" ref="Language_School_Management.menu_language_employee"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="menu_language_work_schedule" model="ir.ui.menu">
+        <field name="parent_id" ref="Language_School_Management.menu_language_employee"/>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- ===================== Student Leave / Teacher Leave ===================== -->
+    <record id="view_school_leave_form_student" model="ir.ui.view">
+        <field name="name">school.leave.form.student</field>
+        <field name="model">school.leave.form</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="language_master_data.school_leave_form_view_form"/>
+        <field name="arch" type="xml">
+            <field name="employee_id" position="attributes">
+                <attribute name="string">Student Name</attribute>
+                <attribute name="domain">[('school_type', '=', 'student')]</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="view_school_leave_form_teacher" model="ir.ui.view">
+        <field name="name">school.leave.form.teacher</field>
+        <field name="model">school.leave.form</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="language_master_data.school_leave_form_view_form"/>
+        <field name="arch" type="xml">
+            <field name="employee_id" position="attributes">
+                <attribute name="string">Teacher Name</attribute>
+                <attribute name="domain">[('school_type', '=', 'teacher')]</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_school_leave_student" model="ir.actions.act_window">
+        <field name="name">Student Leave</field>
+        <field name="res_model">school.leave.form</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('employee_id.school_type', '=', 'student')]</field>
+        <field name="search_view_id" ref="language_master_data.school_leave_form_view_search"/>
+    </record>
+    <record id="action_school_leave_student_tree" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="language_master_data.school_leave_form_view_tree"/>
+        <field name="act_window_id" ref="action_school_leave_student"/>
+    </record>
+    <record id="action_school_leave_student_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_school_leave_form_student"/>
+        <field name="act_window_id" ref="action_school_leave_student"/>
+    </record>
+
+    <record id="action_school_leave_teacher" model="ir.actions.act_window">
+        <field name="name">Teacher Leave</field>
+        <field name="res_model">school.leave.form</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('employee_id.school_type', '=', 'teacher')]</field>
+        <field name="search_view_id" ref="language_master_data.school_leave_form_view_search"/>
+    </record>
+    <record id="action_school_leave_teacher_tree" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="language_master_data.school_leave_form_view_tree"/>
+        <field name="act_window_id" ref="action_school_leave_teacher"/>
+    </record>
+    <record id="action_school_leave_teacher_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_school_leave_form_teacher"/>
+        <field name="act_window_id" ref="action_school_leave_teacher"/>
+    </record>
+
+    <menuitem id="menu_language_student_leave"
+              name="Student Leave"
+              parent="Language_School_Management.menu_language_leave"
+              action="action_school_leave_student"
+              sequence="10"/>
+    <menuitem id="menu_language_teacher_leave"
+              name="Teacher Leave"
+              parent="Language_School_Management.menu_language_leave"
+              action="action_school_leave_teacher"
+              sequence="20"/>
 </odoo>

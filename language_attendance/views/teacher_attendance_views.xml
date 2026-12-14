@@ -47,7 +47,7 @@
                 <field name="d38"/>
                 <field name="d39"/>
                 <field name="d40"/>
-                <field name="present_count" readonly="1"/>
+                <field name="present_percent" widget="percentage"/>
                 <field name="remark" readonly="1"/>
             </tree>
         </field>
@@ -61,7 +61,7 @@
                 <field name="class_id"/>
                 <field name="teacher_id"/>
                 <field name="is_replacement"/>
-                <field name="present_count"/>
+                <field name="present_percent" widget="percentage"/>
                 <field name="remark"/>
             </tree>
         </field>

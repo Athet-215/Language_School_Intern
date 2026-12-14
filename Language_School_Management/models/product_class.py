@@ -53,12 +53,6 @@ class ProductTemplate(models.Model):
     class_time = fields.Char(
         string='Class Time', compute='_compute_class_time', store=True)
     class_student_count = fields.Integer(compute='_compute_class_student_count')
-# trp
-    class_book_ids = fields.Many2many(
-        'product.product',
-        'class_book_rel', 'class_tmpl_id', 'book_id',
-        string='Books',
-        domain="[('type', '!=', 'service')]")
 
     # Class ရောင်းရငွေ - ရပြီးသား (Paid) amount
     class_sale_amount = fields.Monetary(
@@ -322,16 +316,14 @@ class ProductTemplate(models.Model):
         return True
 
     def action_view_students(self):
-        """Student Data button: list the class's students. Create opens the
-        normal Student form and the new student joins this class."""
+        """Student Data button: the students who joined this class.
+        Students are created once in Contacts > Student; here they are only
+        picked from the existing students (no New Student form)."""
         self.ensure_one()
-        students = self.env['language.enrollment'].search([
-            ('class_id', '=', self.id),
-            ('state', '!=', 'cancelled'),
-        ]).mapped('student_id')
         return {
             'type': 'ir.actions.act_window',
             'name': 'Student Data',
+<<<<<<< Updated upstream
             'res_model': 'res.partner',
             'view_mode': 'tree,form',
             'views': [
@@ -404,3 +396,12 @@ class ProductTemplate(models.Model):
         if self.class_teacher_id and not self.class_teacher_id.filtered_domain(domain):
             self.class_teacher_id = False
         return {'domain': {'class_teacher_id': domain}}
+=======
+            'res_model': 'language.enrollment',
+            'view_mode': 'tree',
+            'views': [(self.env.ref(
+                'Language_School_Management.view_language_enrollment_class_tree').id, 'tree')],
+            'domain': [('class_id', '=', self.id)],
+            'context': {'default_class_id': self.id},
+        }
+>>>>>>> Stashed changes

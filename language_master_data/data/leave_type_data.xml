@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="leave_type_casual" model="school.leave.type">
+        <field name="name">Casual</field>
+        <field name="sequence">10</field>
+        <field name="probation_days">2</field>
+        <field name="confirmation_days">6</field>
+    </record>
+    <record id="leave_type_without_pay" model="school.leave.type">
+        <field name="name">Without Pay</field>
+        <field name="sequence">20</field>
+        <field name="probation_days">30</field>
+        <field name="confirmation_days">30</field>
+    </record>
+</odoo>

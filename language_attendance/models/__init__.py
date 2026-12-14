@@ -6,3 +6,6 @@ from . import teacher_attendance
 from . import teacher_session
 from . import teacher_payroll
 from . import hr_employee_user
+from . import enrollment_sync
+from . import replacement_sync
+from . import attendance_report

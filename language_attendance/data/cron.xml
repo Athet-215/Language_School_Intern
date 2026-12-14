@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Every day: tick the class days that have just passed for all enrolled students -->
+    <record id="cron_student_attendance_auto_tick" model="ir.cron">
+        <field name="name">Student Attendance: auto tick class days</field>
+        <field name="model_id" ref="model_language_student_attendance"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_tick()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_teacher_attendance_auto_tick" model="ir.cron">
+        <field name="name">Teacher Attendance: auto tick class days</field>
+        <field name="model_id" ref="model_language_teacher_attendance"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_tick()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

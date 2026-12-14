@@ -30,7 +30,9 @@ class HrEmployee(models.Model):
     confirmation_date = fields.Date(
         string='Confirmation Date', compute='_compute_confirmation_date',
         store=True, readonly=False)
-    confirmation_done = fields.Boolean(string='Confirmation Done?')
+    confirmation_done = fields.Boolean(
+        string='Confirmation Done?', compute='_compute_confirmation_done', readonly=True,
+        help='Ticked automatically once the Confirmation Date is filled and has arrived.')
     service = fields.Char(string='Service', compute='_compute_service')
     disc_type = fields.Selection(
         [('d', 'D'), ('i', 'I'), ('s', 'S'), ('c', 'C')], string='DISC Type')
@@ -51,7 +53,8 @@ class HrEmployee(models.Model):
     employer_number = fields.Char(string='Employer Number')
     job_description = fields.Char(string='Job Description')
     employee_status = fields.Selection(
-        [('probation', 'Probation'), ('permanent', 'Permanent'),
+        [('probation', 'Probation'), ('confirmation', 'Confirmation'),
+         ('permanent', 'Permanent'),
          ('contract', 'Contract'), ('resigned', 'Resigned')],
         string='Employee Status')
     report_to_id = fields.Many2one('hr.employee', string='Report To Person')
@@ -65,6 +68,12 @@ class HrEmployee(models.Model):
                 rec.confirmation_date = rec.join_date + relativedelta(months=rec.probation_period)
             else:
                 rec.confirmation_date = False
+
+    @api.depends('confirmation_date')
+    def _compute_confirmation_done(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            rec.confirmation_done = bool(rec.confirmation_date and rec.confirmation_date <= today)
 
     @api.depends('join_date')
     def _compute_service(self):

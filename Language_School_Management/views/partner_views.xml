@@ -27,6 +27,7 @@
                 <group name="school_ids">
                     <group>
                         <field name="student_code"/>
+                        <field name="is_suspended"/>
                         <field name="school_employee_id"
                                attrs="{'invisible': [('school_employee_id', '=', False)]}"/>
                     </group>
@@ -118,11 +119,6 @@
                 </button>
             </xpath>
 
-                        <!-- Vendor on: Company Name row ကို ဖျောက် -->
-            <xpath expr="//field[@name='parent_id'][@widget='res_partner_many2one']/.." position="attributes">
-                <attribute name="attrs">{'invisible': [('is_vendor', '=', True)]}</attribute>
-            </xpath>
-
             <!-- the 2 toggles, right under the name -->
             <xpath expr="//div[hasclass('oe_title')]" position="after">
                 <div class="o_row mb-3">
@@ -174,7 +170,8 @@
                     </field>
                 </div>
 
-                <!-- <group name="school_vendor" string="Vendor"
+                <!-- Vendor: the purchase (vendor) information of the Purchase app -->
+                <group name="school_vendor" string="Vendor"
                        attrs="{'invisible': [('is_vendor', '=', False)]}">
                     <group>
                         <field name="property_supplier_payment_term_id" options="{'no_create': True}"/>
@@ -182,7 +179,7 @@
                     <group>
                         <field name="property_purchase_currency_id" options="{'no_create': True}"/>
                     </group>
-                </group> -->
+                </group>
             </xpath>
         </field>
     </record>
@@ -193,7 +190,8 @@
         <field name="model">res.partner</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <tree string="Students">
+            <tree string="Students" decoration-danger="is_suspended">
+                <field name="is_suspended" invisible="1"/>
                 <field name="student_code"/>
                 <field name="name"/>
                 <field name="dob"/>
@@ -217,9 +215,30 @@
                 <field name="nrc"/>
                 <field name="student_customer_id" string="Customer"/>
                 <separator/>
+                <filter name="filter_suspended" string="Suspended" domain="[('is_suspended', '=', True)]"/>
+                <filter name="filter_active_student" string="Not Suspended" domain="[('is_suspended', '=', False)]"/>
                 <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
             </search>
         </field>
+    </record>
+
+    <!-- Action > Suspend / Unsuspend: shown only in the Student list
+         (res.partner.fields_view_get hides them in every other partner view) -->
+    <record id="action_server_student_suspend" model="ir.actions.server">
+        <field name="name">Suspend</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_suspend()</field>
+    </record>
+    <record id="action_server_student_unsuspend" model="ir.actions.server">
+        <field name="name">Unsuspend</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_unsuspend()</field>
     </record>
 
     <record id="action_language_student" model="ir.actions.act_window">
@@ -316,8 +335,8 @@
                 <field name="phone"/>
                 <field name="nrc"/>
                 <field name="student_names"/>
-                <!-- <field name="is_customer"/>
-                <field name="is_vendor"/> -->
+                <field name="is_customer"/>
+                <field name="is_vendor"/>
             </tree>
         </field>
     </record>
@@ -348,8 +367,8 @@
         <field name="name">Customers</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">tree,form</field>
-        <field name="domain">[('is_customer', '=', True), ('is_student', '=', False), ('is_teacher', '=', False)]</field>
-        <field name="context">{'default_is_customer': True, 'default_is_vendor': False}</field>
+        <field name="domain">[('is_student', '=', False), ('is_teacher', '=', False), '|', ('is_customer', '=', True), ('is_vendor', '=', True)]</field>
+        <field name="context">{'default_is_customer': True}</field>
         <field name="search_view_id" ref="view_language_customer_search"/>
     </record>
     <record id="action_language_customer_view_tree" model="ir.actions.act_window.view">

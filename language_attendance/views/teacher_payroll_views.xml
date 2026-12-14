@@ -98,7 +98,19 @@
         <field name="model">language.teacher.payroll.wizard</field>
         <field name="arch" type="xml">
             <form string="Generate Payroll">
-                <group><field name="date"/></group>
+                <group>
+                    <group>
+                        <field name="month"/>
+                        <field name="year"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert" attrs="{'invisible': [('warning', '=', False)]}">
+                    <field name="warning" nolabel="1"/>
+                </div>
                 <footer>
                     <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
                     <button string="Cancel" special="cancel"/>

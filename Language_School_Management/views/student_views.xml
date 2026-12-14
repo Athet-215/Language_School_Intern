@@ -15,6 +15,37 @@
             </tree>
         </field>
     </record>
+    <!-- Student Data (inside Class): pick existing students only -->
+    <record id="view_language_enrollment_class_tree" model="ir.ui.view">
+        <field name="name">language.enrollment.class.tree</field>
+        <field name="model">language.enrollment</field>
+        <field name="arch" type="xml">
+            <tree string="Student Data" editable="bottom">
+                <field name="class_id" invisible="1" />
+                <field name="student_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}" />
+                <field name="student_code" />
+                <field name="student_phone" />
+                <field name="enrolled_date" />
+                <field name="state" />
+            </tree>
+        </field>
+    </record>
+    <!-- Joined Class (inside Student): pick existing classes only -->
+    <record id="view_language_enrollment_student_tree" model="ir.ui.view">
+        <field name="name">language.enrollment.student.tree</field>
+        <field name="model">language.enrollment</field>
+        <field name="arch" type="xml">
+            <tree string="Joined Class" editable="bottom">
+                <field name="student_id" invisible="1" />
+                <field name="class_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}" />
+                <field name="class_language_id" />
+                <field name="class_level_id" />
+                <field name="class_teacher_id" />
+                <field name="enrolled_date" />
+                <field name="state" />
+            </tree>
+        </field>
+    </record>
     <record id="view_language_enrollment_form" model="ir.ui.view">
         <field name="name">language.enrollment.form</field>
         <field name="model">language.enrollment</field>

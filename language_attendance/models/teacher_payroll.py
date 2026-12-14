@@ -102,16 +102,44 @@ class LanguageTeacherPayroll(models.Model):
         return self.search([('month', '=', month)])
 
 
+def _year_selection(self):
+    year = fields.Date.context_today(self).year
+    return [(str(y), str(y)) for y in range(year - 3, year + 2)]
+
+
 class LanguageTeacherPayrollWizard(models.TransientModel):
     _name = 'language.teacher.payroll.wizard'
     _description = 'Generate Teacher Payroll'
 
-    date = fields.Date(string='Month', required=True, default=fields.Date.context_today,
-                       help='Any date of the month to generate.')
+    month = fields.Selection(
+        [(str(i), calendar.month_name[i]) for i in range(1, 13)], string='Month', required=True,
+        default=lambda self: str(fields.Date.context_today(self).month))
+    year = fields.Selection(
+        _year_selection, string='Year', required=True,
+        default=lambda self: str(fields.Date.context_today(self).year))
+    date_from = fields.Date(string='From', compute='_compute_period')
+    date_to = fields.Date(string='To', compute='_compute_period')
+    warning = fields.Char(compute='_compute_period')
+
+    @api.depends('month', 'year')
+    def _compute_period(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            rec.date_from = rec.date_to = rec.warning = False
+            if rec.month and rec.year:
+                first = fields.Date.to_date('%s-%02d-01' % (rec.year, int(rec.month)))
+                last = first.replace(day=calendar.monthrange(first.year, first.month)[1])
+                rec.date_from, rec.date_to = first, last
+                if first > today:
+                    rec.warning = _('This month has not started yet. There are no teacher hours.')
+                elif last >= today:
+                    rec.warning = _(
+                        'This month is not finished yet. Only the hours up to today are counted. '
+                        'Generate again at the end of the month (Draft payroll is recalculated).')
 
     def action_generate(self):
         self.ensure_one()
-        recs = self.env['language.teacher.payroll'].generate(self.date)
+        recs = self.env['language.teacher.payroll'].generate(self.date_from)
         if not recs:
             raise UserError(_('No teacher hours or Full Time teachers for this month.'))
         return {

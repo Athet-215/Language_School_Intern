@@ -28,3 +28,7 @@ access_school_class_day_user,school.class.day.user,model_school_class_day,base.g
 access_school_class_day_manager,school.class.day.manager,model_school_class_day,base.group_system,1,1,1,1
 access_school_class_day_time_user,school.class.day.time.user,model_school_class_day_time,base.group_user,1,0,0,0
 access_school_class_day_time_manager,school.class.day.time.manager,model_school_class_day_time,base.group_system,1,1,1,1
+access_school_leave_type_user,school.leave.type.user,model_school_leave_type,base.group_user,1,0,0,0
+access_school_leave_type_manager,school.leave.type.manager,model_school_leave_type,base.group_system,1,1,1,1
+access_school_leave_form_user,school.leave.form.user,model_school_leave_form,base.group_user,1,1,1,0
+access_school_leave_form_manager,school.leave.form.manager,model_school_leave_form,base.group_system,1,1,1,1

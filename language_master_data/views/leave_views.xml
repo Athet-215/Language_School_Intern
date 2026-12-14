@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Leave Type -->
+    <record id="school_leave_type_view_tree" model="ir.ui.view">
+        <field name="name">school.leave.type.tree</field>
+        <field name="model">school.leave.type</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="probation_days"/>
+                <field name="confirmation_days"/>
+            </tree>
+        </field>
+    </record>
+    <record id="school_leave_type_action" model="ir.actions.act_window">
+        <field name="name">Leave Type</field>
+        <field name="res_model">school.leave.type</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- Leave Form -->
+    <record id="school_leave_form_view_tree" model="ir.ui.view">
+        <field name="name">school.leave.form.tree</field>
+        <field name="model">school.leave.form</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"
+                  decoration-info="state == 'submitted'">
+                <field name="employee_id"/>
+                <field name="employee_code"/>
+                <field name="branch_city_id"/>
+                <field name="department_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="duration"/>
+                <field name="leave_type_id"/>
+                <field name="report_to_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+    <record id="school_leave_form_view_form" model="ir.ui.view">
+        <field name="name">school.leave.form.form</field>
+        <field name="model">school.leave.form</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary"
+                            states="draft"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            states="submitted"/>
+                    <button name="action_reject" string="Reject" type="object" states="submitted"/>
+                    <button name="action_draft" string="Set to Draft" type="object"
+                            states="submitted,approved,rejected"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <field name="employee_code"/>
+                            <field name="branch_city_id"/>
+                            <field name="department_id"/>
+                            <field name="report_to_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="duration"/>
+                            <field name="leave_type_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" placeholder="Reason..."/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="school_leave_form_view_search" model="ir.ui.view">
+        <field name="name">school.leave.form.search</field>
+        <field name="model">school.leave.form</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="employee_code"/>
+                <field name="leave_type_id"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="submitted" string="Submitted" domain="[('state','=','submitted')]"/>
+                <filter name="approved" string="Approved" domain="[('state','=','approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_emp" string="Employee" context="{'group_by':'employee_id'}"/>
+                    <filter name="g_type" string="Leave Type" context="{'group_by':'leave_type_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="school_leave_form_action" model="ir.actions.act_window">
+        <field name="name">Leave Form</field>
+        <field name="res_model">school.leave.form</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_school_leave" name="Leave" parent="menu_school_root" sequence="40"/>
+    <menuitem id="menu_school_leave_type" name="Leave Type" parent="menu_school_leave"
+              action="school_leave_type_action" sequence="10"/>
+    <menuitem id="menu_school_leave_form" name="Leave Form" parent="menu_school_leave"
+              action="school_leave_form_action" sequence="20"/>
+</odoo>
