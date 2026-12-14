@@ -15,11 +15,7 @@
         'views/class_setup_views.xml',
         'views/intake_views.xml',
         'views/menus.xml',
-<<<<<<< Updated upstream
-
-=======
         'views/leave_views.xml',
->>>>>>> Stashed changes
     ],
     'application': True,
     'installable': True,

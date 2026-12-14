@@ -323,16 +323,14 @@ class ProductTemplate(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'name': 'Student Data',
-<<<<<<< Updated upstream
-            'res_model': 'res.partner',
-            'view_mode': 'tree,form',
-            'views': [
-                (self.env.ref('Language_School_Management.view_language_student_tree').id, 'tree'),
-                (self.env.ref('Language_School_Management.view_language_student_form').id, 'form'),
-            ],
-            'domain': [('id', 'in', students.ids)],
-            'context': {'enroll_class_id': self.id, 'default_is_student': True},
+            'res_model': 'language.enrollment',
+            'view_mode': 'tree',
+            'views': [(self.env.ref(
+                'Language_School_Management.view_language_enrollment_class_tree').id, 'tree')],
+            'domain': [('class_id', '=', self.id)],
+            'context': {'default_class_id': self.id},
         }
+
     def _class_invoices(self):
         """ဒီ Class ပါတဲ့ (Post ပြီးသား) Customer Invoice များ"""
         self.ensure_one()
@@ -396,12 +394,3 @@ class ProductTemplate(models.Model):
         if self.class_teacher_id and not self.class_teacher_id.filtered_domain(domain):
             self.class_teacher_id = False
         return {'domain': {'class_teacher_id': domain}}
-=======
-            'res_model': 'language.enrollment',
-            'view_mode': 'tree',
-            'views': [(self.env.ref(
-                'Language_School_Management.view_language_enrollment_class_tree').id, 'tree')],
-            'domain': [('class_id', '=', self.id)],
-            'context': {'default_class_id': self.id},
-        }
->>>>>>> Stashed changes
