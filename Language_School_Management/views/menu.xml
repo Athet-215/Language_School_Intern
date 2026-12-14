@@ -3,86 +3,17 @@
 
     <menuitem
         id="menu_language_school_root"
+        groups="group_school_manager,group_school_finance,group_school_teacher,base.group_system"
         name="Language School"
         sequence="10"
         web_icon="Language_School_Management,static/description/logo.png"/>
 
-    <!-- <menuitem
-        id="menu_language_employee"
-        name="Employees"
-        parent="menu_language_school_root"
-        action="action_language_school_employee"
-        sequence="5"/> -->
-
-    <menuitem
-        id="menu_language_school_purchase"
-        name="Purchase"
-        parent="menu_language_school_root"
-        action="action_language_school_purchase_orders"
-        sequence="2"/>
-
-    <menuitem 
-        id="menu_language_school_purchase_orders"
-        name="Purchase Orders"
-        parent="menu_language_school_purchase"
-        action="action_language_school_purchase_orders"
-        sequence="3"/>
-
-    <menuitem id="menu_language_school_vendors"
-          name="Vendors"
-          parent="menu_language_school_purchase"
-          action="action_language_school_vendors"
-          sequence="4"/>
-
-    <!-- Product Parent -->
-    <menuitem
-        id="menu_language_school_product"
-        name="Product"
-        parent="menu_language_school_root"
-        sequence="3"
-    />
-
-    <!-- Transfers -->
-    <menuitem
-        id="menu_language_school_transfers"
-        name="Transfers"
-        parent="menu_language_school_root"
-        action="action_language_school_transfers"
-        sequence="6"
-    />
-
-    <!-- Class -->
-    <menuitem
-        id="menu_language_school_class"
-        name="Class"
-        parent="menu_language_school_product"
-        action="action_language_class"
-        sequence="1"
-    />
-
-    <!-- Stationery -->
-    <menuitem
-        id="menu_language_school_stationery"
-        name="Stationery"
-        parent="menu_language_school_product"
-        action="action_stationery_products"
-        sequence="2"
-    />
-
-    <!-- Sale -->
-    <menuitem
-        id="menu_language_school_sale"
-        name="Sale"
-        parent="menu_language_school_root"
-        action="action_language_school_sale_order"
-        sequence="4"
-    />
-
-    <menuitem
+        <menuitem
         id="menu_language_school_partners"
+        groups="group_school_manager"
         name="Partners"
         parent="menu_language_school_root"
-        sequence="5"
+        sequence="1"
     />
 
     <menuitem
@@ -106,16 +37,108 @@
         action="action_language_customer"
         sequence="3"/>
 
-    <!-- ============ Employees ============
-         Employees
-           |- Employee List
-           |- Attendance   (menu is in the language_attendance module)
-           |- Leave        (placeholder, to be connected later)
-           |- Payroll
-                |- Employee
-                |- Teacher
-    -->
+    <menuitem
+        id="menu_language_school_purchase"
+        groups="group_school_manager,group_school_finance"
+        name="Purchase"
+        parent="menu_language_school_root"
+        action="action_language_school_purchase_orders"
+        sequence="2"/>
+
+    <menuitem 
+        id="menu_language_school_purchase_orders"
+        groups="group_school_manager,group_school_finance"
+        name="Purchase Orders"
+        parent="menu_language_school_purchase"
+        action="action_language_school_purchase_orders"
+        sequence="1"/>
+
+    <menuitem id="menu_language_school_vendors"
+        groups="group_school_manager"
+          name="Vendors"
+          parent="menu_language_school_purchase"
+          action="action_language_school_vendors"
+          sequence="2"/>
+
+    <menuitem
+        id="menu_language_school_product"
+        groups="group_school_manager"
+        name="Product"
+        parent="menu_language_school_root"
+        sequence="3"
+    />
+
+    <menuitem
+        id="menu_language_school_class"
+        name="Class"
+        parent="menu_language_school_product"
+        action="action_language_class"
+        sequence="1"
+    />
+
+    <!-- Stationery -->
+    <menuitem
+        id="menu_language_school_stationery"
+        name="Stationery"
+        parent="menu_language_school_product"
+        action="action_stationery_products"
+        sequence="2"
+    />
+
+    <!-- Sale -->
+    <menuitem
+        id="menu_language_school_sale"
+        groups="group_school_manager,group_school_finance"
+        name="Sale"
+        parent="menu_language_school_root"
+        action="action_language_school_sale_order"
+        sequence="4"
+    />
+
+    <menuitem 
+        id="menu_language_school_sale_orders"
+        groups="group_school_manager,group_school_finance"
+        name="Sale Orders"
+        parent="menu_language_school_sale"
+        action="action_language_school_sale_order"
+        sequence="1"/>
+
+    <!-- root menu ရဲ့ action ဟောင်းကို ရှင်းခြင်း (Finance ကို Students မပွင့်စေရန်) -->
+    <record id="menu_language_school_root" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
+
+    <!-- Invoices -->
+    <!-- <menuitem
+        id="menu_language_school_invoices"
+        name="Invoices"
+        parent="menu_language_school_root"
+        action="account.action_move_out_invoice_type"
+        groups="group_school_manager,group_school_finance"
+        sequence="5"/> -->
+
+    <!-- Transfers -->
+    <menuitem
+        id="menu_language_school_transfers"
+        groups="group_school_manager"
+        name="Transfers"
+        parent="menu_language_school_root"
+        action="action_language_school_transfers"
+        sequence="6"
+    />
+
+    
+
+    <menuitem 
+        id="menu_school_quiz"
+        groups="group_school_manager,group_school_teacher" 
+        name="Quiz"
+        parent="menu_language_school_root"
+        action="action_school_quiz" 
+        sequence="1"/>
+
     <menuitem id="menu_language_employee"
+        groups="group_school_manager"
               name="Employees"
               parent="menu_language_school_root"
               sequence="20"/>
@@ -153,8 +176,6 @@
               action="action_language_payroll_teacher"
               sequence="20"/>
 
-    <menuitem id="menu_school_quiz" name="Quiz"
-          parent="menu_language_school_root"
-          action="action_school_quiz" sequence="30"/>
+    
 
 </odoo>

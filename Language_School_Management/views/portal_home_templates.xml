@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Student portal home: ကိုယ့်အတွက် ၅ ခုပဲ ပြ၊ Card ပုံစံ -->
+    <template id="portal_docs_entry_school" name="School Portal Card"
+              inherit_id="portal.portal_docs_entry">
+        <xpath expr="//a" position="replace">
+            <t t-set="school_title" t-value="str(title).strip()"/>
+            <t t-set="school_cards" t-value="{
+                'My Quizzes':     ['quizzes',    'fa-pencil-square-o', 'Take quizzes and see your marks'],
+                'My Classes':     ['classes',    'fa-graduation-cap',  'Your classes and schedule'],
+                'My Attendance':  ['attendance', 'fa-calendar-check-o','Your attendance record'],
+                'My Teachers':    ['teachers',   'fa-user',            'Teachers of your classes'],
+                'My Invoices':    ['invoices',   'fa-file-text-o',     'Invoices and payments'],
+            }"/>
+            <a t-if="school_title in school_cards" t-att-href="url"
+               t-attf-class="school-card school-card-#{school_cards[school_title][0]}">
+                <span class="school-card-icon">
+                    <i t-attf-class="fa #{school_cards[school_title][1]}"/>
+                </span>
+                <span class="school-card-body">
+                    <span class="school-card-title"><t t-esc="school_title"/></span>
+                    <span class="school-card-sub"><t t-esc="school_cards[school_title][2]"/></span>
+                </span>
+                <span t-if="placeholder_count" class="badge badge-pill school-card-count"
+                      t-att-data-placeholder_count="placeholder_count">
+                    <i class="fa fa-spin fa-circle-o-notch"/>
+                </span>
+                <i class="fa fa-angle-right school-card-arrow"/>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- Hero + Logout (ညာထောင့်) -->
+    <template id="portal_my_home_school" name="School Portal Hero"
+              inherit_id="portal.portal_my_home" priority="99">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <!-- Details / Account Security (ညာဘက် sidebar) ဖျောက်ပြီး content ကို အပြည့်ပြ -->
+            <style>
+                #o_my_sidebar, .o_portal_my_details, .o_portal_my_security { display: none !important; }
+                .o_portal_wrap .row > [class*="col-lg-6"]:first-child { flex: 0 0 100%; max-width: 100%; }
+            </style>
+            <div class="school-hero">
+                <div>
+                    <div class="school-hero-hi">Welcome back</div>
+                    <h2 class="school-hero-name"><t t-esc="request.env.user.partner_id.name"/></h2>
+                </div>
+                <a href="/web/session/logout?redirect=/" class="school-logout">
+                    <i class="fa fa-sign-out"/> Logout
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

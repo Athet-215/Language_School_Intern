@@ -98,7 +98,7 @@
                                 <td t-esc="item[0].name"/>
                                 <td t-esc="item[0].teacher_code"/>
                                 <td t-esc="', '.join(item[0].teacher_language_ids.mapped('name'))"/>
-                                <td t-esc="', '.join(item[1].mapped('name'))"/>
+                                <td t-esc="', '.join([c.name for c in item[1]])"/>   
                             </tr>
                         </t>
                     </tbody>

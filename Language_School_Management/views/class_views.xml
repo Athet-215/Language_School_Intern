@@ -24,6 +24,19 @@
                         attrs="{'invisible': ['|', '|', ('id', '=', False), ('is_class', '=', False), ('type', '!=', 'service')]}">
                     <field name="class_student_count" widget="statinfo" string="Student Data"/>
                 </button>
+                <!-- ရပြီးသား ငွေ (Received) -> နှိပ်ရင် Invoice (Paid / Not Paid) -->
+                <button name="action_view_class_invoices" type="object"
+                        class="oe_stat_button" icon="fa-money"
+                        attrs="{'invisible': ['|', '|', ('id', '=', False), ('is_class', '=', False), ('type', '!=', 'service')]}">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="class_sale_currency_id" invisible="1"/>
+                            <field name="class_sale_amount" widget="monetary"
+                                   options="{'currency_field': 'class_sale_currency_id'}"/>
+                        </span>
+                        <span class="o_stat_text">Received</span>
+                    </div>
+                </button>
             </xpath>
             <xpath expr="//group[@name='group_standard_price']/.." position="after">
                 <field name="is_class" invisible="1"/>
@@ -182,6 +195,20 @@
                            widget="many2many_tags"
                            options="{'no_create': True}"/>
                 </group>
+            </xpath>
+        </field>
+    </record>
+
+        <!-- Class ဆိုရင် "Units Sold" button ကို ဖျောက် (အစား Class Sales button ပြမယ်) -->
+    <record id="product_template_only_form_view_class_sold" model="ir.ui.view">
+        <field name="name">product.template.only.form.class.sold</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <!-- Units Sold button က Sales user တွေအတွက်ပဲ ရှိလို့ -->
+        <field name="groups_id" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_sales']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('sale_ok', '=', False), ('is_class', '=', True)]}</attribute>
             </xpath>
         </field>
     </record>

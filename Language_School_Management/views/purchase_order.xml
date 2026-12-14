@@ -22,7 +22,6 @@
                             'readonly': [('state', 'not in', ['draft', 'sent'])]}"/>
             </xpath>
 
-            <!-- Currency အောက်: Custom form toggle -->
             <xpath expr="//field[@name='currency_id']" position="after">
                 <field name="use_custom_form" widget="boolean_toggle"/>
             </xpath>
@@ -43,6 +42,23 @@
                 <attribute name="attrs">{'column_invisible': [('parent.use_custom_form', '=', True)]}</attribute>
             </xpath>
 
+        </field>
+    </record>
+
+    <record id="view_purchase_order_tree_school_state" model="ir.ui.view">
+        <field name="name">purchase.order.tree.school.state</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="attributes">
+                <attribute name="invisible"/>
+                <attribute name="widget">badge</attribute>
+                <attribute name="decoration-success">state in ('purchase', 'done')</attribute>
+                <attribute name="decoration-warning">state == 'to approve'</attribute>
+                <attribute name="decoration-info">state in ('draft', 'sent')</attribute>
+                <attribute name="decoration-danger">state == 'cancel'</attribute>
+                <attribute name="optional">show</attribute>
+            </xpath>
         </field>
     </record>
 

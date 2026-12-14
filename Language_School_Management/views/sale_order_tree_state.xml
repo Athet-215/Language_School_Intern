@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sales Orders list: Invoice Status အစား Odoo မူလ Quotation list လို Status
+         (Quotation / Quotation Sent / Sales Order / Locked / Cancelled) ကို ပြ -->
+    <record id="view_order_tree_school_state" model="ir.ui.view">
+        <field name="name">sale.order.tree.school.state</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <!-- Invoice Status ကို default မပြဘဲ ဖျောက် (⋮ ကနေ ပြန်ဖွင့်လို့ရ) -->
+            <xpath expr="//field[@name='invoice_status']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <!-- မူလ Quotation list က Status badge အတိုင်း -->
+            <xpath expr="//field[@name='state']" position="attributes">
+                <attribute name="invisible"/>
+                <attribute name="widget">badge</attribute>
+                <attribute name="decoration-success">state in ('sale', 'done')</attribute>
+                <attribute name="decoration-info">state in ('draft', 'sent')</attribute>
+                <attribute name="decoration-danger">state == 'cancel'</attribute>
+                <attribute name="optional">show</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

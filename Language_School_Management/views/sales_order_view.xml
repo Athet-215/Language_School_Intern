@@ -322,4 +322,16 @@
 
     </record>
 
+    <record id="view_order_form_hide_update_prices" model="ir.ui.view">
+        <field name="name">sale.order.form.hide.update.prices</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='update_prices']" position="attributes">
+                <attribute name="attrs">{}</attribute>
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

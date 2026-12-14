@@ -29,43 +29,40 @@
     <!-- ===== Quiz list ===== -->
     <template id="portal_my_quizzes" name="My Quizzes">
         <t t-call="portal.portal_layout">
-            <h3 class="mt-3">My Quizzes</h3>
-            <div t-if="not quizzes" class="alert alert-info">There is no quiz for you yet.</div>
-            <div t-if="quizzes" class="table-responsive border rounded">
-                <table class="table table-sm mb-0 bg-white">
-                    <thead>
-                        <tr>
-                            <th>Quiz ID</th>
-                            <th>Name</th>
-                            <th>Class</th>
-                            <th class="text-center">Questions</th>
-                            <th class="text-center">Score</th>
-                            <th class="text-right"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr t-foreach="quizzes" t-as="q">
-                            <t t-set="att" t-value="attempt_map.get(q.id)"/>
-                            <td><t t-esc="q.quiz_id"/></td>
-                            <td><t t-esc="q.name"/></td>
-                            <td><t t-esc="q.class_id.name"/></td>
-                            <td class="text-center"><t t-esc="q.question_count"/></td>
-                            <td class="text-center">
-                                <t t-if="att">
-                                    <t t-esc="'%g / %g' % (att.score, att.total_mark)"/>
-                                    <span t-if="att.state == 'submitted'" class="badge badge-warning">Checking</span>
-                                </t>
-                                <span t-else="" class="text-muted">-</span>
-                            </td>
-                            <td class="text-right">
-                                <a t-if="att" t-attf-href="/my/quiz/#{q.id}/result"
-                                   class="btn btn-sm btn-secondary">View Result</a>
-                                <a t-else="" t-attf-href="/my/quiz/#{q.id}"
-                                   class="btn btn-sm btn-primary">Start Quiz</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="school-page-head">
+                <div>
+                    <h3>My Quizzes</h3>
+                    <div class="school-page-sub">Answer your quizzes and check your marks</div>
+                </div>
+                <a href="/my" class="school-back"><i class="fa fa-angle-left"/> Back</a>
+            </div>
+            <div t-if="not quizzes" class="school-empty">
+                <i class="fa fa-pencil-square-o"/>
+                <div>There is no quiz for you yet.</div>
+            </div>
+            <div t-if="quizzes" class="school-quiz-grid">
+                <div t-foreach="quizzes" t-as="q" class="school-quiz-card">
+                    <t t-set="att" t-value="attempt_map.get(q.id)"/>
+                    <div class="school-quiz-top">
+                        <span class="school-pill"><t t-esc="q.quiz_id"/></span>
+                        <span t-if="att and att.state == 'graded'" class="school-status school-status-done">Graded</span>
+                        <span t-elif="att" class="school-status school-status-wait">Checking</span>
+                        <span t-else="" class="school-status school-status-new">New</span>
+                    </div>
+                    <h5 class="school-quiz-name"><t t-esc="q.name"/></h5>
+                    <div class="school-quiz-meta">
+                        <span><i class="fa fa-graduation-cap"/> <t t-esc="q.class_id.name"/></span>
+                        <span><i class="fa fa-question-circle"/> <t t-esc="q.question_count"/> questions</span>
+                    </div>
+                    <div class="school-quiz-bottom">
+                        <div t-if="att" class="school-score">
+                            <t t-esc="'%g' % att.score"/><small> / <t t-esc="'%g' % att.total_mark"/></small>
+                        </div>
+                        <div t-else="" class="school-score school-score-empty">-</div>
+                        <a t-if="att" t-attf-href="/my/quiz/#{q.id}/result" class="school-btn school-btn-light">View Result</a>
+                        <a t-else="" t-attf-href="/my/quiz/#{q.id}" class="school-btn">Start Quiz</a>
+                    </div>
+                </div>
             </div>
         </t>
     </template>
@@ -73,13 +70,19 @@
     <!-- ===== ဖြေမယ့်စာမျက်နှာ ===== -->
     <template id="portal_quiz_take" name="Take Quiz">
         <t t-call="portal.portal_layout">
-            <div class="mt-3 mb-3">
-                <h3 class="mb-0"><t t-esc="quiz.name"/></h3>
-                <small class="text-muted">
-                    <t t-esc="quiz.quiz_id"/> · <t t-esc="quiz.class_id.name"/>
-                </small>
+            <div class="school-page-head">
+                <div>
+                    <h3><t t-esc="quiz.name"/></h3>
+                    <div class="school-page-sub">
+                        <t t-esc="quiz.quiz_id"/> · <t t-esc="quiz.class_id.name"/>
+                    </div>
+                </div>
+                <a href="/my/quizzes" class="school-back"><i class="fa fa-angle-left"/> My Quizzes</a>
             </div>
             <div class="alert alert-warning">You can submit this quiz only once.</div>
+            <div t-if="error == 'file_type'" class="alert alert-danger">
+                ခွင့်မပြုတဲ့ file type ဖြစ်လို့ submit မလုပ်ရသေးပါ။ အဖြေတွေ ပြန်ဖြည့်ပြီး ထပ်တင်ပါ။
+            </div>
 
             <form t-attf-action="/my/quiz/#{quiz.id}/submit" method="post"
                   enctype="multipart/form-data"
@@ -135,7 +138,7 @@
 
                 <div class="text-right mb-5">
                     <a href="/my/quizzes" class="btn btn-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary">Submit</button>
+                    <button type="submit" class="school-btn">Submit</button>
                 </div>
             </form>
         </t>
@@ -144,14 +147,17 @@
     <!-- ===== အမှတ်စာမျက်နှာ ===== -->
     <template id="portal_quiz_result" name="Quiz Result">
         <t t-call="portal.portal_layout">
-            <div class="mt-3 mb-3">
-                <h3 class="mb-0"><t t-esc="quiz.name"/></h3>
-                <small class="text-muted">
-                    <t t-esc="quiz.quiz_id"/> · <t t-esc="quiz.class_id.name"/>
-                </small>
+            <div class="school-page-head">
+                <div>
+                    <h3><t t-esc="quiz.name"/></h3>
+                    <div class="school-page-sub">
+                        <t t-esc="quiz.quiz_id"/> · <t t-esc="quiz.class_id.name"/>
+                    </div>
+                </div>
+                <a href="/my/quizzes" class="school-back"><i class="fa fa-angle-left"/> My Quizzes</a>
             </div>
 
-            <div class="card mb-4 text-center">
+            <div class="card mb-4 text-center school-score-card">
                 <div class="card-body">
                     <div class="text-muted">Your Score</div>
                     <h1 class="mb-0">

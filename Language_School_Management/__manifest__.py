@@ -19,6 +19,7 @@
     ],
 
     'data': [
+        'security/school_groups.xml',
         'security/ir.model.access.csv',
         'data/product_category_data.xml',
         'data/class_data.xml',
@@ -40,11 +41,20 @@
         'views/school_quiz_view.xml',
         'views/portal_quiz_templates.xml',
         'views/school_quiz_view.xml',
+        'views/portal_home_templates.xml',
+        'views/sale_order_tree_state.xml',
         'views/menu.xml',
+        'views/intake_gantt_view.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',
 
     ],
+
+    'assets': {
+    'web.assets_frontend': [
+        'Language_School_Management/static/src/css/portal_home.css',
+    ],
+     },
 
     'installable': True,
     'application': True,

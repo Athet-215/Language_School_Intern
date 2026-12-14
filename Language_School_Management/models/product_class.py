@@ -60,6 +60,13 @@ class ProductTemplate(models.Model):
         string='Books',
         domain="[('type', '!=', 'service')]")
 
+    # Class ရောင်းရငွေ - ရပြီးသား (Paid) amount
+    class_sale_amount = fields.Monetary(
+        string='Received', compute='_compute_class_sale_amount',
+        currency_field='class_sale_currency_id')
+    class_sale_currency_id = fields.Many2one(
+        'res.currency', compute='_compute_class_sale_amount')
+
     @api.model
     def _get_class_category(self):
         """The 'Class' product category, found by its xml-id name so that it
@@ -334,6 +341,56 @@ class ProductTemplate(models.Model):
             'domain': [('id', 'in', students.ids)],
             'context': {'enroll_class_id': self.id, 'default_is_student': True},
         }
+    def _class_invoices(self):
+        """ဒီ Class ပါတဲ့ (Post ပြီးသား) Customer Invoice များ"""
+        self.ensure_one()
+        return self.env['account.move'].sudo().search([
+            ('move_type', '=', 'out_invoice'),
+            ('state', '=', 'posted'),
+            ('invoice_line_ids.product_id.product_tmpl_id', '=', self.id),
+        ])
+
+    def _compute_class_sale_amount(self):
+        """Class + အဲ့ Class နဲ့ ဝယ်တဲ့ Stationery (စာအုပ်) တွေအတွက် ရပြီးသား (Paid) ငွေ စုစုပေါင်း"""
+        company = self.env.company
+        for rec in self:
+            if not rec.id:
+                rec.class_sale_currency_id = company.currency_id
+                rec.class_sale_amount = 0.0
+                continue
+            invoices = rec._class_invoices()
+            book_tmpls = rec.class_book_ids.mapped('product_tmpl_id')
+            currencies = invoices.mapped('currency_id')
+            single = len(currencies) == 1
+            total = 0.0
+            for move in invoices:
+                if not move.amount_total:
+                    continue
+                # Invoice တစ်စောင်လုံးရဲ့ ပေးပြီးအချိုးနဲ့ Class / စာအုပ် line တွေကို နှုန်းတွက်
+                paid_ratio = (move.amount_total - move.amount_residual) / move.amount_total
+                lines = move.invoice_line_ids.filtered(
+                    lambda l: l.product_id.product_tmpl_id == rec
+                    or l.product_id.product_tmpl_id in book_tmpls)
+                amount = sum(lines.mapped('price_total')) * paid_ratio
+                if not single:
+                    amount = move.currency_id._convert(
+                        amount, company.currency_id, company,
+                        move.invoice_date or fields.Date.today())
+                total += amount
+            rec.class_sale_currency_id = currencies if single else company.currency_id
+            rec.class_sale_amount = total
+
+    def action_view_class_invoices(self):
+        """Received button: ဒီ Class နဲ့ ပတ်သက်တဲ့ Invoice များ (Paid / Not Paid အုပ်စုခွဲ)"""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('account.action_move_out_invoice_type')
+        action.update({
+            'name': _('Invoices - %s') % self.name,
+            'domain': [('id', 'in', self._class_invoices().ids)],
+            'context': {'create': False, 'group_by': 'payment_state'},
+        })
+        return action
+
 # TRP
     @api.onchange('class_city_id', 'class_language_id', 'class_level_id', 'class_intake_id')
     def _onchange_class_teacher_domain(self):

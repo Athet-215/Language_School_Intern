@@ -33,8 +33,7 @@ class SchoolQuizAttempt(models.Model):
             rec.percentage = (rec.score / rec.total_mark * 100.0) if rec.total_mark else 0.0
 
     def _auto_grade(self):
-        """Radio / Checkbox / Text (Expected Answer ရှိရင်) ကို အလိုလို အမှတ်ပေး။
-        Attachment ပါရင် (ဒါမှမဟုတ် Text မှာ Expected Answer မရှိရင်) ဆရာ စစ်ရမယ်။"""
+        
         for rec in self:
             need_teacher = False
             for ans in rec.answer_ids:
@@ -82,7 +81,6 @@ class SchoolQuizAnswer(models.Model):
 class SchoolQuizQuestion(models.Model):
     _inherit = 'school.quiz.question'
 
-    # "pdf, jpg" -> ".pdf,.jpg" (file input ရဲ့ accept အတွက်)
     accept_types = fields.Char(compute='_compute_accept_types')
 
     @api.depends('allowed_file_types')
@@ -112,3 +110,27 @@ class SchoolQuiz(models.Model):
             'domain': [('quiz_id', '=', self.id)],
             'context': {'create': False},
         }
+
+
+class ResPartnerQuizResult(models.Model):
+    _inherit = 'res.partner'
+
+    quiz_result = fields.Char(string='Result', compute='_compute_quiz_result')
+
+    @api.depends_context('quiz_result_id')
+    def _compute_quiz_result(self):
+        quiz_id = self.env.context.get('quiz_result_id')
+        attempts = {}
+        if quiz_id and isinstance(quiz_id, int):
+            for att in self.env['school.quiz.attempt'].sudo().search([
+                    ('quiz_id', '=', quiz_id), ('student_id', 'in', self.ids)]):
+                attempts[att.student_id.id] = att
+        for rec in self:
+            att = attempts.get(rec.id)
+            if not att:
+                rec.quiz_result = 'Not answered' if quiz_id else False
+            else:
+                result = '%g/%g' % (att.score, att.total_mark)
+                if att.state == 'submitted':
+                    result += ' (Checking)'
+                rec.quiz_result = result

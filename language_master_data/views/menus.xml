@@ -10,9 +10,12 @@
 <menuitem id="menu_school_nrc_code" name="NRC Codes" parent="menu_school_nrc" action="school_nrc_code_action" sequence="10"/>
 <menuitem id="menu_school_nrc_township_code" name="NRC Township Codes" parent="menu_school_nrc" action="school_nrc_township_code_action" sequence="20"/>
 <menuitem id="menu_school_nrc_type" name="NRC Types" parent="menu_school_nrc" action="school_nrc_type_action" sequence="30"/>
-<menuitem id="menu_school_configuration" name="Configuration" parent="menu_school_root" sequence="90"/>
+<menuitem id="menu_school_configuration" name="Configuration" parent="menu_school_root" sequence="90"/> 
 <menuitem id="menu_school_language" name="Language" parent="menu_school_configuration" action="school_language_action" sequence="10"/>
 <menuitem id="menu_school_level" name="Level" parent="menu_school_configuration" action="school_level_action" sequence="20"/>
-<menuitem id="menu_school_intake" name="Intake" parent="menu_school_root" action="school_intake_action" sequence="100"/>
+<menuitem id="menu_school_activities" name="Activites" parent="menu_school_root" sequence="100"/>
+<menuitem id="menu_school_intake" name="Intake" parent="menu_school_activities" action="school_intake_action" sequence="100"/>
 <menuitem id="menu_school_class_day" name="Class Date" parent="menu_school_configuration" action="school_class_day_action" sequence="30"/>
+<menuitem id="menu_school_department" name="Department" parent="menu_school_root"
+        action="school_department_action" sequence="30" />
 </odoo>
