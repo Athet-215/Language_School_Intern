@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Intake Gantt: classes of an intake as bars, with student count -->
+    <!-- Intake page: rows = classes, column = students (bar) -->
     <template id="intake_gantt_page" name="Intake Gantt">
         <t t-call="web.layout">
             <t t-set="head">
@@ -13,27 +13,32 @@
                     .ig-top a.ig-back { color:#6f42c1; text-decoration:none; font-size:14px; }
                     .ig-top select { padding:6px 10px; border:1px solid #ced4da; border-radius:6px; font-size:14px; }
                     .ig-sum { margin-left:auto; font-size:14px; color:#555; }
-                    .ig-card { background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.08); overflow-x:auto; }
-                    .ig-grid { min-width:900px; }
-                    .ig-row { display:flex; border-bottom:1px solid #eee; }
+                    .ig-card { background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.08);
+                               margin-bottom:16px; overflow-x:auto; }
+                    .ig-grid { min-width:760px; }
+                    .ig-row { display:flex; border-bottom:1px solid #eee; align-items:stretch; }
                     .ig-label { flex:0 0 260px; padding:8px 12px; font-size:13px; box-sizing:border-box; }
                     .ig-label small { display:block; color:#777; }
                     .ig-track { position:relative; flex:1; min-height:46px; }
-                    .ig-head .ig-label { font-weight:600; background:#fafafa; }
-                    .ig-head .ig-track { background:#fafafa; min-height:34px; }
-                    .ig-month { position:absolute; top:0; bottom:0; text-align:center; font-size:12px; font-weight:600;
-                                line-height:34px; border-left:1px solid #ddd; box-sizing:border-box; }
-                    .ig-tick { position:absolute; top:0; bottom:0; border-left:1px dashed #eee; }
-                    .ig-today { position:absolute; top:0; bottom:0; border-left:2px solid #dc3545; z-index:2; }
-                    .ig-bar { position:absolute; top:9px; height:28px; border-radius:6px; color:#fff; font-size:12px;
-                              line-height:28px; padding:0 8px; box-sizing:border-box; white-space:nowrap; overflow:hidden;
-                              z-index:1; }
-                    .ig-bar.full { background:#28a745; }
-                    .ig-bar.ok { background:#6f42c1; }
-                    .ig-bar.low { background:#fd7e14; }
-                    .ig-legend { margin-top:10px; font-size:12px; color:#666; }
+                    .ig-head .ig-label, .ig-head .ig-track { background:#fafafa; font-weight:600; min-height:34px; }
+                    .ig-head .ig-label { display:flex; align-items:center; }
+                    .ig-intake { background:#efe9fa; }
+                    .ig-intake .ig-label { font-weight:700; font-size:14px; }
+                    .ig-intake .ig-label span { font-weight:400; color:#555; font-size:12px; margin-left:8px; }
+                    .ig-grid-line { position:absolute; top:0; bottom:0; border-left:1px dashed #e6e6e6; }
+                    .ig-tick { position:absolute; top:10px; font-size:11px; color:#777; transform:translateX(-50%); }
+                    a.ig-bar, .ig-cap { position:absolute; left:0; top:9px; height:28px; display:block; }
+                    .ig-cap { background:#eceff3; border-radius:0 6px 6px 0; }
+                    a.ig-bar { border-radius:0 6px 6px 0; min-width:3px; text-decoration:none; }
+                    a.ig-bar:hover { box-shadow:0 0 0 2px #6f42c1; }
+                    a.ig-bar.full { background:#28a745; }
+                    a.ig-bar.ok { background:#6f42c1; }
+                    a.ig-bar.low { background:#fd7e14; }
+                    .ig-val { position:absolute; top:9px; line-height:28px; font-size:13px; font-weight:700;
+                              margin-left:8px; white-space:nowrap; }
+                    .ig-legend { margin-top:6px; font-size:12px; color:#666; }
                     .ig-legend span { display:inline-block; width:12px; height:12px; border-radius:3px; margin:0 4px 0 12px; vertical-align:middle; }
-                    .ig-empty { padding:30px; text-align:center; color:#777; }
+                    .ig-empty { padding:24px; text-align:center; color:#777; }
                 </style>
             </t>
             <div class="ig-wrap">
@@ -42,65 +47,76 @@
                     <h2>Intake Gantt</h2>
                     <form method="get" action="/school/intake_gantt">
                         <select name="intake_id" onchange="this.form.submit()">
-                            <t t-foreach="intakes" t-as="i">
-                                <option t-att-value="i.id" t-att-selected="'selected' if intake and i.id == intake.id else None">
+                            <option value="all" t-att-selected="'selected' if show_all else None">All Intakes</option>
+                            <t t-foreach="all_intakes" t-as="i">
+                                <option t-att-value="i.id"
+                                        t-att-selected="'selected' if selected and i.id == selected.id else None">
                                     <t t-esc="i.name"/> <t t-esc="i.year"/>
                                 </option>
                             </t>
                         </select>
                     </form>
-                    <div class="ig-sum" t-if="intake">
-                        <t t-esc="intake.start_date"/> &#8594; <t t-esc="intake.end_date"/>
-                        &#160;|&#160; Classes: <b t-esc="totals['classes']"/>
-                        &#160;|&#160; Students: <b t-esc="totals['students']"/>
+                    <div class="ig-sum">
+                        Classes: <b t-esc="totals['classes']"/> &#160;|&#160; Students: <b t-esc="totals['students']"/>
                     </div>
                 </div>
 
-                <div class="ig-card">
-                    <div t-if="not intake" class="ig-empty">No intake found.</div>
-                    <div t-elif="not rows" class="ig-empty">No class in this intake yet.</div>
-                    <div t-else="" class="ig-grid">
-                        <div class="ig-row ig-head">
-                            <div class="ig-label">Class</div>
-                            <div class="ig-track">
-                                <t t-foreach="months" t-as="m">
-                                    <div class="ig-month" t-attf-style="left:#{m['left']}%;width:#{m['width']}%;">
-                                        <t t-esc="m['label']"/>
-                                    </div>
-                                </t>
-                            </div>
-                        </div>
-                        <t t-foreach="rows" t-as="r">
-                            <div class="ig-row">
+                <div t-if="not sections" class="ig-card"><div class="ig-empty">No intake found.</div></div>
+
+                <t t-foreach="sections" t-as="sec">
+                    <div class="ig-card">
+                        <div class="ig-grid">
+                            <div class="ig-row ig-intake">
                                 <div class="ig-label">
-                                    <b t-esc="r['cls'].class_code or r['cls'].name"/>
-                                    <small>
-                                        <t t-esc="r['cls'].class_language_id.name"/>
-                                        <t t-if="r['cls'].class_level_id"> - <t t-esc="r['cls'].class_level_id.name"/></t>
-                                        <t t-if="r['cls'].class_teacher_id"> | <t t-esc="r['cls'].class_teacher_id.name"/></t>
-                                    </small>
+                                    <t t-esc="sec['intake'].name"/> <t t-esc="sec['intake'].year"/>
+                                    <span><t t-esc="sec['intake'].start_date"/> &#8594; <t t-esc="sec['intake'].end_date"/>
+                                        &#160;|&#160; Students: <t t-esc="sec['total']"/></span>
                                 </div>
+                                <div class="ig-track"/>
+                            </div>
+                            <div class="ig-row ig-head">
+                                <div class="ig-label">Class</div>
                                 <div class="ig-track">
                                     <t t-foreach="ticks" t-as="tk">
-                                        <div class="ig-tick" t-attf-style="left:#{tk}%;"/>
+                                        <div class="ig-tick" t-attf-style="left:#{tk['pct']}%;"><t t-esc="tk['value']"/></div>
                                     </t>
-                                    <div t-if="today_pct is not None" class="ig-today" t-attf-style="left:#{today_pct}%;"/>
-                                    <div t-attf-class="ig-bar #{r['color']}"
-                                         t-attf-style="left:#{r['left']}%;width:#{r['width']}%;"
-                                         t-att-title="r['names'] or 'No student yet'">
-                                        <t t-esc="r['count']"/><t t-if="r['size']"> / <t t-esc="r['size']"/></t> students
-                                    </div>
                                 </div>
                             </div>
-                        </t>
+                            <div t-if="not sec['rows']" class="ig-empty">No class in this intake yet.</div>
+                            <t t-foreach="sec['rows']" t-as="r">
+                                <div class="ig-row">
+                                    <div class="ig-label">
+                                        <b t-esc="r['cls'].class_code or r['cls'].name"/>
+                                        <small>
+                                            <t t-esc="r['cls'].class_language_id.name"/>
+                                            <t t-if="r['cls'].class_level_id"> - <t t-esc="r['cls'].class_level_id.name"/></t>
+                                            <t t-if="r['cls'].class_teacher_id"> | <t t-esc="r['cls'].class_teacher_id.name"/></t>
+                                        </small>
+                                    </div>
+                                    <div class="ig-track">
+                                        <t t-foreach="ticks" t-as="tk">
+                                            <div class="ig-grid-line" t-attf-style="left:#{tk['pct']}%;"/>
+                                        </t>
+                                        <div t-if="r['size']" class="ig-cap" t-attf-style="width:#{r['size_pct']}%;"/>
+                                        <a t-attf-class="ig-bar #{r['color']}" t-att-href="r['url']"
+                                           t-attf-style="width:#{r['count_pct']}%;"
+                                           t-att-title="r['names'] or 'No student yet'"/>
+                                        <div class="ig-val" t-attf-style="left:#{r['count_pct']}%;">
+                                            <t t-esc="r['count']"/><t t-if="r['size']"> / <t t-esc="r['size']"/></t> students
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
                     </div>
-                </div>
+                </t>
+
                 <div class="ig-legend">
                     <span style="background:#28a745"/>Full
                     <span style="background:#6f42c1"/>50% or more
                     <span style="background:#fd7e14"/>Under 50%
-                    <span style="background:#dc3545;width:2px"/>Today
-                    &#160;&#160;(hover a bar to see the student names)
+                    <span style="background:#eceff3"/>Class size
+                    &#160;&#160;Bar length = number of students. Click a bar to open the class, hover to see student names.
                 </div>
             </div>
         </t>

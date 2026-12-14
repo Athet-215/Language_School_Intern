@@ -3,6 +3,7 @@
     'version': '15.0.1.0.0',
     'category': 'Education',
     'summary': 'Manage Japanese, Korean and Chinese Language School',
+    'license': 'LGPL-3',
 
     'depends': [
         'base',
@@ -40,21 +41,19 @@
         'views/account_payment_view.xml',
         'views/school_quiz_view.xml',
         'views/portal_quiz_templates.xml',
-        'views/school_quiz_view.xml',
         'views/portal_home_templates.xml',
         'views/sale_order_tree_state.xml',
         'views/menu.xml',
-        'views/intake_gantt_view.xml',
+        'views/intake_gantt_views.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',
-
     ],
 
     'assets': {
-    'web.assets_frontend': [
-        'Language_School_Management/static/src/css/portal_home.css',
-    ],
-     },
+        'web.assets_frontend': [
+            'Language_School_Management/static/src/css/portal_home.css',
+        ],
+    },
 
     'installable': True,
     'application': True,

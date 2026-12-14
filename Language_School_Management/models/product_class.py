@@ -316,19 +316,32 @@ class ProductTemplate(models.Model):
         return True
 
     def action_view_students(self):
-        """Student Data button: the students who joined this class.
-        Students are created once in Contacts > Student; here they are only
-        picked from the existing students (no New Student form)."""
+        
         self.ensure_one()
+        students = self.env['language.enrollment'].search([
+            ('class_id', '=', self.id),
+            ('state', '!=', 'cancelled'),
+        ]).mapped('student_id')
         return {
             'type': 'ir.actions.act_window',
             'name': 'Student Data',
+<<<<<<< Updated upstream
             'res_model': 'language.enrollment',
             'view_mode': 'tree',
             'views': [(self.env.ref(
                 'Language_School_Management.view_language_enrollment_class_tree').id, 'tree')],
             'domain': [('class_id', '=', self.id)],
             'context': {'default_class_id': self.id},
+=======
+            'res_model': 'res.partner',
+            'view_mode': 'tree,form',
+            'views': [
+                (self.env.ref('Language_School_Management.view_language_student_tree').id, 'tree'),
+                (self.env.ref('Language_School_Management.view_language_student_form').id, 'form'),
+            ],
+            'domain': [('id', 'in', students.ids)],
+            'context': {'enroll_class_id': self.id, 'default_is_student': True},
+>>>>>>> Stashed changes
         }
 
     def _class_invoices(self):
@@ -393,4 +406,9 @@ class ProductTemplate(models.Model):
             domain.append(('teacher_level_ids', 'in', self.class_level_id.id))
         if self.class_teacher_id and not self.class_teacher_id.filtered_domain(domain):
             self.class_teacher_id = False
+<<<<<<< Updated upstream
         return {'domain': {'class_teacher_id': domain}}
+=======
+        return {'domain': {'class_teacher_id': domain}}
+        
+>>>>>>> Stashed changes
