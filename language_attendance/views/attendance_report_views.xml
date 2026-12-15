@@ -16,6 +16,7 @@
                     </group>
                 </group>
                 <group>
+                    <field name="intake_id" options="{'no_create': True}"/>
                     <field name="class_ids" widget="many2many_tags"
                            options="{'no_create': True}"
                            placeholder="All classes"/>

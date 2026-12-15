@@ -174,7 +174,7 @@
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_view_quizzes" type="object"
+                <button name="action_view_quizzes" type="object" groups="Language_School_Management.group_school_manager,Language_School_Management.group_school_teacher,base.group_system"
                         class="oe_stat_button" icon="fa-pencil-square-o"
                         attrs="{'invisible': ['|', '|', ('id', '=', False), ('is_class', '=', False), ('type', '!=', 'service')]}">
                     <field name="quiz_count" widget="statinfo" string="Quiz"/>
@@ -191,7 +191,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <field name="is_student" invisible="1"/>
-                <button name="action_view_student_quizzes" type="object"
+                <button name="action_view_student_quizzes" type="object" groups="Language_School_Management.group_school_manager,Language_School_Management.group_school_teacher,base.group_system"
                         class="oe_stat_button" icon="fa-pencil-square-o"
                         attrs="{'invisible': [('is_student', '=', False)]}">
                     <field name="quiz_count" widget="statinfo" string="Quiz"/>

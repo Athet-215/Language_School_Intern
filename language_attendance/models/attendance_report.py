@@ -19,6 +19,9 @@ class LanguageAttendanceReportWizard(models.TransientModel):
 
     include_student = fields.Boolean(string='Student Attendance', default=True)
     include_teacher = fields.Boolean(string='Teacher Attendance', default=True)
+    intake_id = fields.Many2one(
+        'school.intake', string='Intake',
+        help='Only the classes opened in this intake.')
     class_ids = fields.Many2many(
         'product.template', string='Classes', domain=[('is_class', '=', True)],
         help='Leave empty for all classes.')
@@ -28,6 +31,21 @@ class LanguageAttendanceReportWizard(models.TransientModel):
     file_name = fields.Char(string='File Name')
 
     # ------------------------------------------------------------------ helpers
+    def _class_domain(self):
+        domain = [('is_class', '=', True)]
+        if self.intake_id:
+            domain.append(('class_intake_id', '=', self.intake_id.id))
+        return domain
+
+    @api.onchange('intake_id')
+    def _onchange_intake_id(self):
+        """Intake chosen: the Classes list only offers the classes of that intake
+        and the classes that do not belong to it are removed from the selection."""
+        if self.intake_id:
+            self.class_ids = self.class_ids.filtered(
+                lambda c: c.class_intake_id == self.intake_id)
+        return {'domain': {'class_ids': self._class_domain()}}
+
     @staticmethod
     def _fmt(day):
         return '%d.%d.%d' % (day.day, day.month, day.year)
@@ -54,7 +72,7 @@ class LanguageAttendanceReportWizard(models.TransientModel):
         if not (self.include_student or self.include_teacher):
             raise UserError(_('Please choose Student Attendance and / or Teacher Attendance.'))
         classes = self.class_ids or self.env['product.template'].search(
-            [('is_class', '=', True)], order='name')
+            self._class_domain(), order='name')
         classes = classes.filtered(lambda c: self._class_dates(c))
         if not classes:
             raise UserError(_('No class days found for the chosen classes / period.'))

@@ -201,6 +201,10 @@ class LanguageStudentAttendanceLine(models.Model):
         The attendance person only unticks
         the students who were absent. Days that were already handled are never re-ticked,
         so an unticked (absent) day stays absent."""
+        # Settings > Technical > System Parameters: language_attendance.auto_tick = True (default: off)
+        # turns the automatic tick ON; by default students tick their own attendance in the portal
+        if self.env['ir.config_parameter'].sudo().get_param('language_attendance.auto_tick', 'False') != 'True':
+            return
         today = fields.Date.context_today(self)
         for line in self.sudo():
             if not force and not line.auto_date:

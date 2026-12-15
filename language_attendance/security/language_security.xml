@@ -22,7 +22,13 @@
         <field name="name">Student Service: own classes</field>
         <field name="model_id" ref="product.model_product_template"/>
         <field name="groups" eval="[(4, ref('group_language_student_service'))]"/>
-        <field name="domain_force">['|', ('is_class', '=', False), ('class_student_service_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', ('is_class', '=', False), ('class_student_service_id.user_id', '=', user.id), ('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_ss_enrollment" model="ir.rule">
+        <field name="name">Student Service: enrollments of own classes</field>
+        <field name="model_id" ref="Language_School_Management.model_language_enrollment"/>
+        <field name="groups" eval="[(4, ref('group_language_student_service'))]"/>
+        <field name="domain_force">['|', '|', ('class_id.class_student_service_id.user_id', '=', user.id), ('class_id.create_uid', '=', user.id), ('create_uid', '=', user.id)]</field>
     </record>
     <record id="rule_ss_student_attendance" model="ir.rule">
         <field name="name">Student Service: own student attendance</field>

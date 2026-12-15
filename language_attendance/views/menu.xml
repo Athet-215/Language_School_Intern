@@ -36,6 +36,12 @@
         <field name="sequence">10</field>
     </record>
 
+    <!-- Quiz: moved from the app root to Class Activities, under Attendance Report -->
+    <record id="Language_School_Management.menu_school_quiz" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_language_class_activities"/>
+        <field name="sequence">40</field>
+    </record>
+
     <!-- Leave: was an empty placeholder under Employees -->
     <record id="Language_School_Management.menu_language_leave" model="ir.ui.menu">
         <field name="parent_id" ref="menu_language_class_activities"/>

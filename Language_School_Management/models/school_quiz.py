@@ -289,7 +289,8 @@ class LanguageEnrollmentQuiz(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        records.mapped('class_id.quiz_ids')._sync_class_students()
+        # sudo: staff without Quiz access (Student Service) must still be able to enroll a student
+        records.sudo().mapped('class_id.quiz_ids')._sync_class_students()
         return records
 
 
