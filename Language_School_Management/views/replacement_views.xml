@@ -126,6 +126,7 @@
     </record>
 
     <menuitem id="menu_language_replacement"
+              groups="group_school_manager"
               name="Replacement"
               parent="menu_language_school_root"
               action="action_language_replacement"

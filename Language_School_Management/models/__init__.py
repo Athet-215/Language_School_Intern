@@ -14,3 +14,5 @@ from . import res_partner_bank
 from . import account_payment_register
 from . import school_quiz
 from . import school_quiz_attempt
+from . import intake_class_report
+from . import readonly_views

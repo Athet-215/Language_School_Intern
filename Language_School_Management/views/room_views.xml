@@ -55,6 +55,7 @@
     </record>
 
     <menuitem id="menu_language_room"
+              groups="group_school_manager"
               name="Room"
               parent="menu_language_school_root"
               action="action_language_room"

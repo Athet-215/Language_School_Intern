@@ -31,11 +31,9 @@
         </xpath>
     </template>
 
-    <!-- Hero + Logout (ညာထောင့်) -->
     <template id="portal_my_home_school" name="School Portal Hero"
               inherit_id="portal.portal_my_home" priority="99">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
-            <!-- Details / Account Security (ညာဘက် sidebar) ဖျောက်ပြီး content ကို အပြည့်ပြ -->
             <style>
                 #o_my_sidebar, .o_portal_my_details, .o_portal_my_security { display: none !important; }
                 .o_portal_wrap .row > [class*="col-lg-6"]:first-child { flex: 0 0 100%; max-width: 100%; }

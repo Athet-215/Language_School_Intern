@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Class Activities (menu made by another module) -> School Manager only,
+         so Finance does not see it. -->
+    <function model="ir.ui.menu" name="write"
+        eval="[
+            obj().env['ir.ui.menu'].search([
+                ('name', '=', 'Class Activities')]).ids,
+            {'groups_id': [(6, 0, [ref('group_school_manager')])]}
+        ]"/>
+
+    <!-- One-time clean up of old Manager users (can be removed after the first upgrade) -->
+    <function model="res.groups" name="_school_cleanup_manager_groups"/>
+</odoo>

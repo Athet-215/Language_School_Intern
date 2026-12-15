@@ -41,4 +41,10 @@
               parent="menu_language_class_activities"
               action="action_language_attendance_report_wizard"
               sequence="30"/>
+
+        <!-- Class Activities: School Manager only (Finance does not see it) -->
+    <record id="menu_language_class_activities" model="ir.ui.menu">
+        <field name="groups_id"
+               eval="[(6, 0, [ref('Language_School_Management.group_school_manager')])]"/>
+    </record>
 </odoo>

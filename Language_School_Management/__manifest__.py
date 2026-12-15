@@ -16,12 +16,15 @@
         'hr',
         'contacts',
         'account',
+        'board',
         'language_master_data',
+        
     ],
 
     'data': [
         'security/school_groups.xml',
         'security/ir.model.access.csv',
+        'security/school_rules.xml',
         'data/product_category_data.xml',
         'data/class_data.xml',
         'data/sequence_data.xml',
@@ -44,14 +47,18 @@
         'views/portal_home_templates.xml',
         'views/sale_order_tree_state.xml',
         'views/menu.xml',
-        'views/intake_gantt_views.xml',
+        'views/intake_class_report_view.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',
+        'views/restrict_menu.xml',
     ],
 
     'assets': {
         'web.assets_frontend': [
             'Language_School_Management/static/src/css/portal_home.css',
+        ],
+        'web.assets_backend': [
+            'Language_School_Management/static/src/css/dashboard.css',
         ],
     },
 

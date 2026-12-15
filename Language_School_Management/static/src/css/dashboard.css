@@ -1,0 +1,11 @@
+.oe_dashboard_links,
+.o_board_layout_selector,
+.o_form_view .oe_dashboard .oe_dashboard_links {
+    display: none !important;
+}
+
+.oe_dashboard .oe_action .oe_header .oe_dashboard_action_header_buttons,
+.oe_dashboard .oe_action .oe_close,
+.oe_dashboard .oe_action .oe_fold {
+    display: none !important;
+}

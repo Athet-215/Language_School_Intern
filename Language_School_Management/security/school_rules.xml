@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Finance can create / edit Vendors, but Students, Teachers and Customers are view only -->
+    <record id="rule_finance_partner_view_only" model="ir.rule">
+        <field name="name">School Finance: Students / Teachers / Customers are view only</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="groups" eval="[(4, ref('group_school_finance'))]"/>
+        <field name="domain_force">[('is_student', '=', False), ('is_teacher', '=', False), ('is_customer', '=', False)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

@@ -92,7 +92,6 @@ class ProductTemplate(models.Model):
                     rec.class_language_id, rec.class_level_id, rec.class_code)
             else:
                 rec.class_code_description = False
-
     @api.depends('class_start_date', 'class_end_date')
     def _compute_class_duration(self):
         for rec in self:
@@ -173,7 +172,6 @@ class ProductTemplate(models.Model):
         else:
             self.class_code = False
             self.name = False
-
     @api.onchange('class_intake_id')
     def _onchange_class_intake_id(self):
         if self.class_intake_id:
@@ -251,7 +249,6 @@ class ProductTemplate(models.Model):
     @api.model
     def _class_code_prefix(self, language, level):
         return '%s-%s-' % ((language.code or language.name or 'XX').upper(), level.name)
-
     @api.model
     def _generate_class_code(self, language, level, taken=()):
         """LANGUAGE CODE - LEVEL - BATCH NO. (e.g. JPN-N5-0001). The batch no. is the
@@ -314,34 +311,20 @@ class ProductTemplate(models.Model):
                 rec.name = self._class_description(
                     rec.class_language_id, rec.class_level_id, rec.class_code)
         return True
-
     def action_view_students(self):
-        
+        """Student Data button: the students who joined this class.
+        Students are created once in Contacts > Student; here they are only
+        picked from the existing students (no New Student form)."""
         self.ensure_one()
-        students = self.env['language.enrollment'].search([
-            ('class_id', '=', self.id),
-            ('state', '!=', 'cancelled'),
-        ]).mapped('student_id')
         return {
             'type': 'ir.actions.act_window',
             'name': 'Student Data',
-<<<<<<< Updated upstream
             'res_model': 'language.enrollment',
             'view_mode': 'tree',
             'views': [(self.env.ref(
                 'Language_School_Management.view_language_enrollment_class_tree').id, 'tree')],
             'domain': [('class_id', '=', self.id)],
             'context': {'default_class_id': self.id},
-=======
-            'res_model': 'res.partner',
-            'view_mode': 'tree,form',
-            'views': [
-                (self.env.ref('Language_School_Management.view_language_student_tree').id, 'tree'),
-                (self.env.ref('Language_School_Management.view_language_student_form').id, 'form'),
-            ],
-            'domain': [('id', 'in', students.ids)],
-            'context': {'enroll_class_id': self.id, 'default_is_student': True},
->>>>>>> Stashed changes
         }
 
     def _class_invoices(self):
@@ -372,8 +355,8 @@ class ProductTemplate(models.Model):
                 # Invoice တစ်စောင်လုံးရဲ့ ပေးပြီးအချိုးနဲ့ Class / စာအုပ် line တွေကို နှုန်းတွက်
                 paid_ratio = (move.amount_total - move.amount_residual) / move.amount_total
                 lines = move.invoice_line_ids.filtered(
-                    lambda l: l.product_id.product_tmpl_id == rec
-                    or l.product_id.product_tmpl_id in book_tmpls)
+                lambda l: l.product_id.product_tmpl_id == rec
+                or not l.product_id.product_tmpl_id.is_class)
                 amount = sum(lines.mapped('price_total')) * paid_ratio
                 if not single:
                     amount = move.currency_id._convert(
@@ -406,9 +389,4 @@ class ProductTemplate(models.Model):
             domain.append(('teacher_level_ids', 'in', self.class_level_id.id))
         if self.class_teacher_id and not self.class_teacher_id.filtered_domain(domain):
             self.class_teacher_id = False
-<<<<<<< Updated upstream
         return {'domain': {'class_teacher_id': domain}}
-=======
-        return {'domain': {'class_teacher_id': domain}}
-        
->>>>>>> Stashed changes

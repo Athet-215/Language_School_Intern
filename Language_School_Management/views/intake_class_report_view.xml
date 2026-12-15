@@ -1,0 +1,95 @@
+<odoo>
+    <!-- ===== LEFT: Students by Class ===== -->
+    <record id="view_intake_class_report_graph" model="ir.ui.view">
+        <field name="name">intake.class.report.graph</field>
+        <field name="model">school.intake.class.report</field>
+        <field name="arch" type="xml">
+            <graph string="Students by Class" type="bar">
+                <field name="class_id"/>
+                <field name="nbr" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_intake_class_report_pivot" model="ir.ui.view">
+        <field name="name">intake.class.report.pivot</field>
+        <field name="model">school.intake.class.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Students by Class">
+                <field name="class_id" type="row"/>
+                <field name="intake_id" type="col"/>
+                <field name="nbr" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_intake_class_report" model="ir.actions.act_window">
+        <field name="name">Students by Class</field>
+        <field name="res_model">school.intake.class.report</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('type', '=', 'student')]</field>
+    </record>
+
+    <!-- ===== RIGHT: Attendance by Class ===== -->
+    <record id="view_intake_attendance_report_graph" model="ir.ui.view">
+        <field name="name">intake.attendance.report.graph</field>
+        <field name="model">school.intake.attendance.report</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance by Class" type="bar">
+                <field name="class_id"/>
+                <field name="present_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_intake_attendance_report_pivot" model="ir.ui.view">
+        <field name="name">intake.attendance.report.pivot</field>
+        <field name="model">school.intake.attendance.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance by Class">
+                <field name="class_id" type="row"/>
+                <field name="intake_id" type="col"/>
+                <field name="student_count" type="measure"/>
+                <field name="present_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_intake_attendance_report" model="ir.actions.act_window">
+        <field name="name">Attendance by Class</field>
+        <field name="res_model">school.intake.attendance.report</field>
+        <field name="view_mode">graph,pivot</field>
+    </record>
+
+    <!-- ===== Dashboard ===== -->
+    <record id="view_school_intake_dashboard" model="ir.ui.view">
+        <field name="name">school.intake.dashboard</field>
+        <field name="model">board.board</field>
+        <field name="arch" type="xml">
+            <form string="Intake &amp; Attendance Dashboard" class="o_school_dashboard">
+                <board style="1-1">
+                    <column>
+                        <action name="%(action_intake_class_report)d"
+                                string="Students by Class"
+                                view_mode="graph"/>
+                    </column>
+                    <column>
+                        <action name="%(action_intake_attendance_report)d"
+                                string="Attendance by Class"
+                                view_mode="graph"/>
+                    </column>
+                </board>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_school_intake_dashboard" model="ir.actions.act_window">
+        <field name="name">Intake &amp; Attendance Dashboard</field>
+        <field name="res_model">board.board</field>
+        <field name="view_mode">form</field>
+        <field name="usage">menu</field>
+        <field name="view_id" ref="view_school_intake_dashboard"/>
+    </record>
+
+    
+</odoo>

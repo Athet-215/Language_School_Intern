@@ -3,14 +3,14 @@
 
     <menuitem
         id="menu_language_school_root"
-        groups="group_school_manager,group_school_finance,group_school_teacher,base.group_system"
+        groups="group_school_manager,group_school_finance,base.group_system"
         name="Language School"
         sequence="10"
         web_icon="Language_School_Management,static/description/logo.png"/>
 
         <menuitem
         id="menu_language_school_partners"
-        groups="group_school_manager"
+        groups="group_school_manager,group_school_finance"
         name="Partners"
         parent="menu_language_school_root"
         sequence="1"
@@ -54,7 +54,7 @@
         sequence="1"/>
 
     <menuitem id="menu_language_school_vendors"
-        groups="group_school_manager"
+        groups="group_school_manager,group_school_finance"
           name="Vendors"
           parent="menu_language_school_purchase"
           action="action_language_school_vendors"
@@ -62,7 +62,7 @@
 
     <menuitem
         id="menu_language_school_product"
-        groups="group_school_manager"
+        groups="group_school_manager,group_school_finance"
         name="Product"
         parent="menu_language_school_root"
         sequence="3"
@@ -127,8 +127,6 @@
         sequence="6"
     />
 
-    
-
     <menuitem 
         id="menu_school_quiz"
         groups="group_school_manager,group_school_teacher" 
@@ -175,6 +173,13 @@
               parent="menu_language_payroll"
               action="action_language_payroll_teacher"
               sequence="20"/>
+
+    <menuitem id="menu_school_intake_dashboard"
+        groups="group_school_manager"
+        name="Dashboard"
+        parent="menu_language_school_root"
+        action="action_school_intake_dashboard"
+        sequence="10"/>
 
     
 
