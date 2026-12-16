@@ -75,14 +75,6 @@
         <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
     </record>
 
-<<<<<<< Updated upstream
-    <!-- Employees > Work Schedule - Student Service: NO -->
-    <record id="menu_language_work_schedule" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]"/>
-    </record>
-
-=======
->>>>>>> Stashed changes
     <!-- Leave - Student Service: NO -->
     <record id="Language_School_Management.menu_language_leave" model="ir.ui.menu">
         <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]"/>

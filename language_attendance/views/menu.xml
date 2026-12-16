@@ -25,16 +25,10 @@
          ====================================================================== -->
 
     <menuitem id="menu_language_class_activities"
-<<<<<<< Updated upstream
           name="Class Activities"
           parent="Language_School_Management.menu_language_school_root"
           groups="Language_School_Management.group_school_manager" 
           sequence="15"/>
-=======
-              name="Class Activities"
-              parent="Language_School_Management.menu_language_school_root"
-              sequence="15"/>
->>>>>>> Stashed changes
 
     <!-- Attendance (Student Attendance, Teacher Attendance, Teacher Hours) -->
     <record id="menu_language_attendance_root" model="ir.ui.menu">
