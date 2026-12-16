@@ -27,7 +27,7 @@
     <menuitem id="menu_language_class_activities"
           name="Class Activities"
           parent="Language_School_Management.menu_language_school_root"
-          groups="Language_School_Management.group_school_manager"
+          groups="Language_School_Management.group_school_manager" 
           sequence="15"/>
 
     <!-- Attendance (Student Attendance, Teacher Attendance, Teacher Hours) -->
@@ -35,6 +35,8 @@
         <field name="parent_id" ref="menu_language_class_activities"/>
         <field name="sequence">10</field>
     </record>
+
+
 
     <!-- Quiz: moved from the app root to Class Activities, under Attendance Report -->
     <record id="Language_School_Management.menu_school_quiz" model="ir.ui.menu">
@@ -136,4 +138,13 @@
               parent="Language_School_Management.menu_language_leave"
               action="action_school_leave_teacher"
               sequence="20"/>
+
+        <!-- Manager မြင်ရအောင် -->
+    <record id="Language_School_Management.menu_language_employee" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('Language_School_Management.group_school_manager'))]"/>
+    </record>
+
+    <record id="Language_School_Management.menu_language_replacement" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('Language_School_Management.group_school_manager'))]"/>
+    </record>
 </odoo>

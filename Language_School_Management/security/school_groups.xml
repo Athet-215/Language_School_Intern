@@ -4,8 +4,6 @@
         <field name="name">Language School</field>
     </record>
 
-    <!-- Manager: VIEW ONLY (standard Sales / Purchase / Contact-Creation groups are NOT
-         given. Read rights are granted one by one in ir.model.access.csv) -->
     <record id="group_school_manager" model="res.groups">
         <field name="name">School Manager</field>
         <field name="category_id" ref="module_category_school"/>
@@ -13,9 +11,6 @@
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 
-    <!-- Finance: can work in Sale / Purchase / Vendors (standard Sales + Purchase groups).
-         Students, Teachers, Customers, Products and Classes stay view only
-         (see ir.model.access.csv and school_rules.xml) -->
     <record id="group_school_finance" model="res.groups">
         <field name="name">School Finance</field>
         <field name="category_id" ref="module_category_school"/>
@@ -25,7 +20,6 @@
             ref('purchase.group_purchase_user')])]"/>
     </record>
 
-    <!-- Quiz menu uses this group -->
     <record id="group_school_teacher" model="res.groups">
         <field name="name">School Teacher</field>
         <field name="category_id" ref="module_category_school"/>

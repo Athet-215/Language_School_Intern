@@ -16,3 +16,7 @@ from . import school_quiz
 from . import school_quiz_attempt
 from . import intake_class_report
 from . import readonly_views
+from . import finance_readonly
+from . import income_report_wizard
+from . import purchase_report_wizard
+from . import stock_branch_report_wizard

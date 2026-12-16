@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_purchase_summary" model="ir.actions.report">
+        <field name="name">Purchase Report</field>
+        <field name="model">purchase.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Language_School_Management.report_purchase_summary</field>
+        <field name="report_file">Language_School_Management.report_purchase_summary</field>
+        <field name="print_report_name">'Purchase_%s_to_%s' % (object.date_from, object.date_to)</field>
+    </record>
+
+    <template id="report_purchase_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="lines" t-value="doc.get_report_lines()"/>
+                    <t t-set="totals" t-value="doc.get_totals()"/>
+                    <div class="page">
+                        <h3 class="text-center">Purchase Report</h3>
+                        <p class="text-center">
+                            <span t-field="doc.date_from"/> - <span t-field="doc.date_to"/>
+                        </p>
+                        <p class="text-center">
+                            Branch: <t t-esc="doc.branch_id.display_name or 'All Branches'"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>PO No.</th>
+                                    <th>Branch</th>
+                                    <th>Vendor</th>
+                                    <th class="text-right">Amount (<t t-esc="doc.env.company.currency_id.name"/>)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="l">
+                                    <td><span t-esc="l['date']"/></td>
+                                    <td><span t-esc="l['name']"/></td>
+                                    <td><span t-esc="l['branch']"/></td>
+                                    <td><span t-esc="l['vendor']"/></td>
+                                    <td class="text-right"><t t-esc="'{:,.2f}'.format(l['amount'])"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr style="font-weight:bold;">
+                                    <td colspan="4">TOTAL (<t t-esc="totals['count']"/> orders)</td>
+                                    <td class="text-right"><t t-esc="'{:,.2f}'.format(totals['amount'])"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

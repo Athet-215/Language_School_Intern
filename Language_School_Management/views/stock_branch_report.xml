@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_stock_branch" model="ir.actions.report">
+        <field name="name">Stationery Stock</field>
+        <field name="model">stock.branch.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Language_School_Management.report_stock_branch</field>
+        <field name="report_file">Language_School_Management.report_stock_branch</field>
+        <field name="print_report_name">'Stationery_Stock'</field>
+    </record>
+
+    <template id="report_stock_branch">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="data" t-value="doc.get_report_data()"/>
+                    <div class="page">
+                        <h3 class="text-center">Stationery Stock Report</h3>
+                        <p class="text-center">
+                            Branch: <t t-esc="doc.branch_id.display_name or 'All Branches'"/>
+                            &#160;|&#160;
+                            Category: Stationery
+                            &#160;|&#160;
+                            As of: <t t-esc="doc._as_of()"/>
+                        </p>
+                        <t t-foreach="data" t-as="wh">
+                            <h5 class="mt-4">
+                                <t t-esc="wh['branch'] or 'No Branch'"/> - <t t-esc="wh['warehouse']"/>
+                            </h5>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Category</th>
+                                        <th>UoM</th>
+                                        <th class="text-right">On Hand</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="wh['lines']" t-as="l">
+                                        <td><span t-esc="l['product']"/></td>
+                                        <td><span t-esc="l['category']"/></td>
+                                        <td><span t-esc="l['uom']"/></td>
+                                        <td class="text-right"><t t-esc="'{:,.2f}'.format(l['qty'])"/></td>
+                                    </tr>
+                                    <tr t-if="not wh['lines']">
+                                        <td colspan="4" class="text-center text-muted">No stock</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

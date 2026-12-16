@@ -181,6 +181,11 @@
         action="action_school_intake_dashboard"
         sequence="10"/>
 
-    
+    <menuitem id="menu_sale_income_report"
+          groups="group_school_manager,group_school_finance,base.group_system"
+          name="Monthly Income Report"
+          parent="menu_language_school_sale"
+          action="action_sale_income_report_wizard"
+          sequence="10"/>
 
 </odoo>

@@ -13,7 +13,11 @@
          Student Service does NOT see: Stationery, Teacher Hours, Purchase, Sale, Transfers, Quiz,
            Leave, Employee List, Payroll, Work Schedule, Master Data.
          Teacher sees: Product (Class) and Quiz.
-         School Manager / Administrator see everything.
+         School Manager sees: Partners, Purchase, Product, Sale, Transfers, Dashboard, Replacement,
+           Class Activities > Quiz,
+           Employees > Employee List, Employee Attendance, Payroll (Employee, Teacher, Generate Payroll).
+           (no Room, no Class Activities > Attendance / Attendance Report / Leave, no Work Schedule)
+         Administrator sees everything.
          ====================================================================== -->
 
     <!-- App root -->
@@ -23,7 +27,7 @@
 
     <!-- Partners - Student Service: yes -->
     <record id="Language_School_Management.menu_language_school_partners" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('group_language_student_service')])]"/>
     </record>
 
     <!-- Purchase - Student Service: NO -->
@@ -33,12 +37,12 @@
 
     <!-- Product - Student Service + Teacher: yes -->
     <record id="Language_School_Management.menu_language_school_product" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service'), ref('group_language_teacher')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('group_language_student_service'), ref('group_language_teacher')])]"/>
     </record>
 
     <!-- Product > Stationery - Student Service: NO, Teacher: NO -->
     <record id="Language_School_Management.menu_language_school_stationery" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance')])]"/>
     </record>
 
     <!-- Sale - Student Service: NO -->
@@ -73,17 +77,17 @@
 
     <!-- Employees > Work Schedule - Student Service: NO -->
     <record id="menu_language_work_schedule" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]"/>
     </record>
 
     <!-- Leave - Student Service: NO -->
     <record id="Language_School_Management.menu_language_leave" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]"/>
     </record>
 
     <!-- Room - Student Service: yes -->
     <record id="Language_School_Management.menu_language_room" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('group_language_student_service')])]"/>
     </record>
 
     <!-- Replacement - Student Service: yes -->
@@ -98,12 +102,12 @@
 
     <!-- Class Activities > Attendance (Student/Teacher Attendance) - Teacher: NO -->
     <record id="menu_language_attendance_root" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('group_language_student_service')])]"/>
     </record>
 
     <!-- Class Activities > Attendance Report - Teacher: NO -->
     <record id="menu_language_attendance_report" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('group_language_student_service')])]"/>
     </record>
 
     <!-- Class Activities (Attendance, Attendance Report, Quiz) - the menu itself is visible to Teacher only for Quiz -->

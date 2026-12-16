@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Class Activities (menu made by another module) -> School Manager only,
-         so Finance does not see it. -->
+    <!-- Manager မမြင်ရ: Admin only (Room only; Class Activities / Employees / Replacement are now Manager-visible,
+         their exact submenus are controlled in language_attendance/views/menu_access.xml) -->
     <function model="ir.ui.menu" name="write"
         eval="[
-            obj().env['ir.ui.menu'].search([
-                ('name', '=', 'Class Activities')]).ids,
-            {'groups_id': [(6, 0, [ref('group_school_manager')])]}
+            obj().env['ir.ui.menu'].with_context({'ir.ui.menu.full_list': True}).search([
+                ('name', 'in', ['Room']),
+                ('parent_id.name', '=', 'Language School')]).ids,
+            {'groups_id': [(6, 0, [ref('base.group_system')])]}
+        ]"/>
+
+    <!-- Manager မြင်ရ (submenu များပါ) -->
+    <function model="ir.ui.menu" name="write"
+        eval="[
+            obj().env['ir.ui.menu'].with_context({'ir.ui.menu.full_list': True}).search([
+                ('id', 'child_of', obj().env['ir.ui.menu'].with_context({'ir.ui.menu.full_list': True}).search([
+                    ('name', 'in', ['Partners', 'Purchase', 'Product', 'Sale', 'Transfers', 'Dashboard']),
+                    ('parent_id.name', '=', 'Language School')]).ids),
+                ('groups_id', '!=', False)]).ids,
+            {'groups_id': [(4, ref('Language_School_Management.group_school_manager'))]}
+        ]"/>
+
+    <!-- Finance: Partners နဲ့ Product ကိုပါ မြင်ရ -->
+    <function model="ir.ui.menu" name="write"
+        eval="[
+            obj().env['ir.ui.menu'].with_context({'ir.ui.menu.full_list': True}).search([
+                ('id', 'child_of', obj().env['ir.ui.menu'].with_context({'ir.ui.menu.full_list': True}).search([
+                    ('name', 'in', ['Partners', 'Product']),
+                    ('parent_id.name', '=', 'Language School')]).ids),
+                ('groups_id', '!=', False)]).ids,
+            {'groups_id': [(4, ref('Language_School_Management.group_school_finance'))]}
         ]"/>
 
     <!-- One-time clean up of old Manager users (can be removed after the first upgrade) -->

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_sale_income" model="ir.actions.report">
+        <field name="name">Sale Monthly Income</field>
+        <field name="model">sale.income.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Language_School_Management.report_sale_income</field>
+        <field name="report_file">Language_School_Management.report_sale_income</field>
+        <field name="print_report_name">'Sale_Income_%s_%s' % (object.year, object.month)</field>
+    </record>
+
+    <template id="report_sale_income">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="lines" t-value="doc.get_report_lines()"/>
+                    <t t-set="totals" t-value="doc.get_totals()"/>
+                    <div class="page">
+                        <h3 class="text-center">Sale Monthly Income Report</h3>
+                        <p class="text-center">
+                            <span t-field="doc.date_from"/> - <span t-field="doc.date_to"/>
+                        </p>
+                        <p class="text-center">
+                            Branch: <t t-esc="doc.branch_id.display_name or 'All Branches'"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Order No.</th>
+                                    <th>Branch</th>
+                                    <th>Student</th>
+                                    <th>Customer</th>
+                                    <th class="text-right">Paid Amount (<t t-esc="doc.env.company.currency_id.name"/>)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="l">
+                                    <td><span t-esc="l['date']"/></td>
+                                    <td><span t-esc="l['name']"/></td>
+                                    <td><span t-esc="l['branch']"/></td>
+                                    <td><span t-esc="l['student']"/></td>
+                                    <td><span t-esc="l['customer']"/></td>
+                                    <td class="text-right"><t t-esc="'{:,.2f}'.format(l['paid'])"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr style="font-weight:bold;">
+                                    <td colspan="5">TOTAL (<t t-esc="totals['count']"/> orders)</td>
+                                    <td class="text-right"><t t-esc="'{:,.2f}'.format(totals['paid'])"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
