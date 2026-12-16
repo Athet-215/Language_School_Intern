@@ -9,3 +9,4 @@ from . import hr_employee_user
 from . import enrollment_sync
 from . import replacement_sync
 from . import attendance_report
+from . import res_groups_merge

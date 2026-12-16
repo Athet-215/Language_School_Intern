@@ -12,7 +12,9 @@
            Employees > Employee Attendance, Room, Replacement.
          Student Service does NOT see: Stationery, Teacher Hours, Purchase, Sale, Transfers, Quiz,
            Leave, Employee List, Payroll, Work Schedule, Master Data.
-         Teacher sees: Product (Class) and Quiz.
+         Teacher sees: Product (Class), Class Activities > Attendance (Student / Teacher Attendance),
+    Attendance Report and Quiz,
+           only his/her own records.
          School Manager sees: Partners, Purchase, Product, Sale, Transfers, Dashboard, Replacement,
            Class Activities > Quiz,
            Employees > Employee List, Employee Attendance, Payroll (Employee, Teacher, Generate Payroll).
@@ -22,97 +24,119 @@
 
     <!-- App root -->
     <record id="Language_School_Management.menu_language_school_root" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('Language_School_Management.group_school_teacher'), ref('group_language_student_service'), ref('group_language_teacher')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('Language_School_Management.group_school_teacher'), ref('Language_School_Management.group_school_student_service')])]" />
     </record>
 
     <!-- Partners - Student Service: yes -->
     <record id="Language_School_Management.menu_language_school_partners" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('group_language_student_service')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('Language_School_Management.group_school_student_service')])]" />
     </record>
 
     <!-- Purchase - Student Service: NO -->
     <record id="Language_School_Management.menu_language_school_purchase" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance')])]" />
     </record>
 
     <!-- Product - Student Service + Teacher: yes -->
     <record id="Language_School_Management.menu_language_school_product" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('group_language_student_service'), ref('group_language_teacher')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance'), ref('Language_School_Management.group_school_student_service'), ref('Language_School_Management.group_school_teacher')])]" />
     </record>
 
     <!-- Product > Stationery - Student Service: NO, Teacher: NO -->
     <record id="Language_School_Management.menu_language_school_stationery" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance')])]" />
     </record>
 
     <!-- Sale - Student Service: NO -->
     <record id="Language_School_Management.menu_language_school_sale" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_finance')])]" />
     </record>
 
     <!-- Transfers - Student Service: NO -->
     <record id="Language_School_Management.menu_language_school_transfers" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]" />
     </record>
 
     <!-- Quiz - Teacher, School Manager, Administrator (not Student Service) -->
     <record id="Language_School_Management.menu_school_quiz" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_teacher'), ref('group_language_teacher')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_teacher')])]" />
     </record>
 
     <!-- Employees - Student Service sees only Employee Attendance inside -->
     <record id="Language_School_Management.menu_language_employee" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_student_service')])]" />
     </record>
 
     <!-- Employees > Employee List - Student Service: NO -->
     <record id="Language_School_Management.menu_language_employee_list" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]" />
     </record>
 
     <!-- Employees > Payroll - Student Service: NO -->
     <record id="Language_School_Management.menu_language_payroll" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]" />
     </record>
 
     <!-- Leave - Student Service: NO -->
     <record id="Language_School_Management.menu_language_leave" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]" />
     </record>
 
     <!-- Room - Student Service: yes -->
     <record id="Language_School_Management.menu_language_room" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_student_service')])]" />
     </record>
 
     <!-- Replacement - Student Service: yes -->
     <record id="Language_School_Management.menu_language_replacement" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_student_service')])]" />
     </record>
 
     <!-- Class Activities > Attendance > Teacher Hours - Student Service: NO -->
     <record id="menu_language_teacher_session" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]" />
     </record>
 
-    <!-- Class Activities > Attendance (Student/Teacher Attendance) - Teacher: NO -->
+    <!-- Class Activities > Attendance (Student Attendance, Teacher Attendance) - Teacher: yes
+         (Teacher Hours inside it stays School Manager only; the Teacher only gets his/her own
+         attendance because of the record rules) -->
     <record id="menu_language_attendance_root" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_student_service'), ref('Language_School_Management.group_school_teacher')])]" />
     </record>
 
-    <!-- Class Activities > Attendance Report - Teacher: NO -->
+    <!-- Class Activities > Attendance Report - Teacher: yes (own classes only, by the record rules) -->
     <record id="menu_language_attendance_report" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('group_language_student_service')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_student_service'), ref('Language_School_Management.group_school_teacher')])]" />
     </record>
 
-    <!-- Class Activities (Attendance, Attendance Report, Quiz) - the menu itself is visible to Teacher only for Quiz -->
+    <!-- Class Activities (Attendance, Attendance Report, Quiz) - the menu itself is visible to
+    Teacher only for Quiz -->
     <record id="menu_language_class_activities" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('group_language_student_service'), ref('Language_School_Management.group_school_teacher'), ref('group_language_teacher')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager'), ref('Language_School_Management.group_school_student_service'), ref('Language_School_Management.group_school_teacher')])]" />
     </record>
 
     <!-- Master Data app - Student Service: NO -->
     <record id="language_master_data.menu_school_root" model="ir.ui.menu">
-        <field name="groups_id" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]"/>
+        <field name="groups_id"
+            eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager'), ref('Language_School_Management.group_school_manager')])]" />
     </record>
 
 </odoo>

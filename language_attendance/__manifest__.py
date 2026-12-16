@@ -15,6 +15,7 @@
     'data': [
         'security/language_security.xml',
         'security/ir.model.access.csv',
+        'data/merge_groups.xml',
         'data/cron.xml',
         'data/attendance_config.xml',
         'views/employee_actions.xml',

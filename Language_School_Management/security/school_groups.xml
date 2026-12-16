@@ -25,4 +25,11 @@
         <field name="category_id" ref="module_category_school"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
+
+    <!-- Student Service: one group for the whole project (it was in language_attendance before) -->
+    <record id="group_school_student_service" model="res.groups">
+        <field name="name">School Student Service</field>
+        <field name="category_id" ref="module_category_school"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
 </odoo>

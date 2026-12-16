@@ -1,0 +1,5 @@
+<odoo>
+    <!--  Move the users of the old Teacher / Student Service groups to the school groups
+         (Language_School_Management) and remove the old groups. Safe to run again.  -->
+    <function model="res.groups" name="_language_merge_legacy_groups" />
+</odoo>

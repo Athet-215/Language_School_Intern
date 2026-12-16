@@ -17,8 +17,8 @@ class HrEmployee(models.Model):
         if not self.env.user.has_group('base.group_erp_manager'):
             raise AccessError(_('Only an administrator can create users.'))
         internal = self.env.ref('base.group_user')
-        group_teacher = self.env.ref('language_attendance.group_language_teacher')
-        group_service = self.env.ref('language_attendance.group_language_student_service')
+        group_teacher = self.env.ref('Language_School_Management.group_school_teacher')
+        group_service = self.env.ref('Language_School_Management.group_school_student_service')
         group_portal = self.env.ref('base.group_portal')
         Users = self.env['res.users'].sudo().with_context(no_reset_password=True)
         created, skipped = [], []
