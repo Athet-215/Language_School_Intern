@@ -23,4 +23,18 @@
         <field name="doall" eval="False"/>
         <field name="active" eval="True"/>
     </record>
+    <!-- Every working day: an Absent record for every Staff employee (no students / teachers).
+         Check In / Check Out then change the status to Present or Late automatically.
+         Set "Next Execution Date" to the time you want (e.g. 00:05). -->
+    <record id="cron_employee_attendance_daily" model="ir.cron">
+        <field name="name">Employee Attendance: create daily Absent records</field>
+        <field name="model_id" ref="model_language_attendance"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_create_daily_absent()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
 </odoo>

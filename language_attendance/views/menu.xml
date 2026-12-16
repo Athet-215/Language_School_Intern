@@ -25,10 +25,16 @@
          ====================================================================== -->
 
     <menuitem id="menu_language_class_activities"
+<<<<<<< Updated upstream
           name="Class Activities"
           parent="Language_School_Management.menu_language_school_root"
           groups="Language_School_Management.group_school_manager" 
           sequence="15"/>
+=======
+              name="Class Activities"
+              parent="Language_School_Management.menu_language_school_root"
+              sequence="15"/>
+>>>>>>> Stashed changes
 
     <!-- Attendance (Student Attendance, Teacher Attendance, Teacher Hours) -->
     <record id="menu_language_attendance_root" model="ir.ui.menu">
@@ -57,11 +63,6 @@
         <field name="parent_id" ref="Language_School_Management.menu_language_employee"/>
         <field name="sequence">20</field>
     </record>
-    <record id="menu_language_work_schedule" model="ir.ui.menu">
-        <field name="parent_id" ref="Language_School_Management.menu_language_employee"/>
-        <field name="sequence">50</field>
-    </record>
-
     <!-- ===================== Student Leave / Teacher Leave ===================== -->
     <record id="view_school_leave_form_student" model="ir.ui.view">
         <field name="name">school.leave.form.student</field>
@@ -73,8 +74,40 @@
                 <attribute name="string">Student Name</attribute>
                 <attribute name="domain">[('school_type', '=', 'student')]</attribute>
             </field>
+            <!-- Student: Reason (selection) instead of Leave Type -->
+            <field name="leave_type_id" position="replace">
+                <field name="reason_type" required="1"/>
+            </field>
+            <!-- Student: the free-text Reason at the bottom is removed -->
+            <xpath expr="//field[@name='reason']/parent::group" position="replace"/>
         </field>
     </record>
+    <record id="view_school_leave_tree_student" model="ir.ui.view">
+        <field name="name">school.leave.form.tree.student</field>
+        <field name="model">school.leave.form</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="language_master_data.school_leave_form_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="leave_type_id" position="replace">
+                <field name="reason_type"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_school_leave_search_student" model="ir.ui.view">
+        <field name="name">school.leave.form.search.student</field>
+        <field name="model">school.leave.form</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="language_master_data.school_leave_form_view_search"/>
+        <field name="arch" type="xml">
+            <field name="leave_type_id" position="replace">
+                <field name="reason_type"/>
+            </field>
+            <filter name="g_type" position="replace">
+                <filter name="g_reason" string="Reason" context="{'group_by':'reason_type'}"/>
+            </filter>
+        </field>
+    </record>
+
     <record id="view_school_leave_form_teacher" model="ir.ui.view">
         <field name="name">school.leave.form.teacher</field>
         <field name="model">school.leave.form</field>
@@ -93,12 +126,12 @@
         <field name="res_model">school.leave.form</field>
         <field name="view_mode">tree,form</field>
         <field name="domain">[('employee_id.school_type', '=', 'student')]</field>
-        <field name="search_view_id" ref="language_master_data.school_leave_form_view_search"/>
+        <field name="search_view_id" ref="view_school_leave_search_student"/>
     </record>
     <record id="action_school_leave_student_tree" model="ir.actions.act_window.view">
         <field name="sequence">1</field>
         <field name="view_mode">tree</field>
-        <field name="view_id" ref="language_master_data.school_leave_form_view_tree"/>
+        <field name="view_id" ref="view_school_leave_tree_student"/>
         <field name="act_window_id" ref="action_school_leave_student"/>
     </record>
     <record id="action_school_leave_student_form" model="ir.actions.act_window.view">

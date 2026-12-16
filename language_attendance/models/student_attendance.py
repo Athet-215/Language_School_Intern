@@ -6,9 +6,10 @@ from odoo.exceptions import UserError
 MAX_DATES = 40
 
 
-def _set_date_columns(env, res, view_type):
+def _set_date_columns(env, res, view_type, readonly=False):
     """Name each date column d1..dN after the class dates (e.g. 4.7.2027) and drop the
-    unused ones. The class comes from the action context (attendance_class_id)."""
+    unused ones. The class comes from the action context (attendance_class_id).
+    readonly=True makes every date cell read-only (view only)."""
     if view_type != 'tree':
         return res
     doc = etree.XML(res['arch'])
@@ -23,6 +24,8 @@ def _set_date_columns(env, res, view_type):
         if idx <= len(dates):
             day = dates[idx - 1]
             node.set('string', '%d.%d.%d' % (day.day, day.month, day.year))
+            if readonly:
+                node.set('readonly', '1')
         else:
             node.getparent().remove(node)
     res['arch'] = etree.tostring(doc, encoding='unicode')

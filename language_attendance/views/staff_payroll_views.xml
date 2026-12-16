@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Employee form: monthly salary (Staff only, managers / finance only) -->
+    <record id="view_language_employee_form_staff_salary" model="ir.ui.view">
+        <field name="name">language.employee.form.staff.salary</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="Language_School_Management.view_language_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='join_date']" position="after">
+                <field name="staff_monthly_salary"
+                       groups="Language_School_Management.group_school_manager,Language_School_Management.group_school_finance,base.group_system"
+                       attrs="{'invisible': [('school_type', '!=', 'staff')]}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_language_staff_payroll_tree" model="ir.ui.view">
+        <field name="name">language.staff.payroll.tree</field>
+        <field name="model">language.staff.payroll</field>
+        <field name="arch" type="xml">
+            <tree string="Staff Payroll" create="0" decoration-success="state == 'confirmed'">
+                <field name="month"/>
+                <field name="employee_id"/>
+                <field name="employee_code"/>
+                <field name="department_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_language_staff_payroll_form" model="ir.ui.view">
+        <field name="name">language.staff.payroll.form</field>
+        <field name="model">language.staff.payroll</field>
+        <field name="arch" type="xml">
+            <form string="Staff Payroll" create="0">
+                <header>
+                    <button name="action_recompute" type="object" string="Recompute"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_draft" type="object" string="Set to Draft"
+                            attrs="{'invisible': [('state', '!=', 'confirmed')]}"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <field name="employee_code"/>
+                            <field name="department_id"/>
+                            <field name="month"/>
+                        </group>
+                        <group>
+                            <field name="monthly_salary"/>
+                            <field name="amount" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Staff are paid the fixed monthly salary. Absent / Late of Employee Attendance is not used.
+                    </div>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_language_staff_payroll_search" model="ir.ui.view">
+        <field name="name">language.staff.payroll.search</field>
+        <field name="model">language.staff.payroll</field>
+        <field name="arch" type="xml">
+            <search string="Staff Payroll">
+                <field name="employee_id"/>
+                <field name="employee_code"/>
+                <field name="department_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_month" string="Month" context="{'group_by': 'month'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_language_staff_payroll_wizard_form" model="ir.ui.view">
+        <field name="name">language.staff.payroll.wizard.form</field>
+        <field name="model">language.staff.payroll.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Staff Payroll">
+                <group>
+                    <field name="month"/>
+                    <field name="year"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_language_staff_payroll_wizard" model="ir.actions.act_window">
+        <field name="name">Generate Staff Payroll</field>
+        <field name="res_model">language.staff.payroll.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_language_staff_payroll" model="ir.actions.act_window">
+        <field name="name">Staff Payroll</field>
+        <field name="res_model">language.staff.payroll</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_language_staff_payroll_generate"
+              name="Generate Staff Payroll"
+              parent="Language_School_Management.menu_language_payroll"
+              action="action_language_staff_payroll_wizard"
+              sequence="35"/>
+
+    <!-- Payroll > Employee now opens the staff payroll -->
+    <record id="Language_School_Management.menu_language_payroll_employee" model="ir.ui.menu">
+        <field name="action" eval="'ir.actions.act_window,%d' % ref('action_language_staff_payroll')"/>
+    </record>
+</odoo>

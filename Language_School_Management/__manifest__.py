@@ -46,6 +46,7 @@
         'views/portal_quiz_templates.xml',
         'views/portal_home_templates.xml',
         'views/sale_order_tree_state.xml',
+<<<<<<< Updated upstream
         'views/report_templates.xml',
         'views/wizard_view.xml',
         'views/purchase_report_wizard_view.xml',
@@ -53,7 +54,10 @@
         'views/stock_branch_report_wizard_view.xml',
         'views/stock_branch_report.xml',
         'views/menu.xml',
+=======
+>>>>>>> Stashed changes
         'views/intake_class_report_view.xml',
+        'views/menu.xml',
         'views/room_views.xml',
         'views/replacement_views.xml',
         'views/restrict_menu.xml',

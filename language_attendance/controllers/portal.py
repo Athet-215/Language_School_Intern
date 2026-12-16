@@ -17,6 +17,16 @@ class StudentPortal(CustomerPortal):
         partner = request.env.user.partner_id
         return partner if partner.sudo().is_student else request.env['res.partner']
 
+    def _self_tick_days(self):
+        """How many days back a student may tick his/her own attendance.
+        System Parameter language_attendance.student_self_days, default 0 = only on the class day."""
+        value = request.env['ir.config_parameter'].sudo().get_param(
+            'language_attendance.student_self_days', '0')
+        try:
+            return max(int(value), 0)
+        except (TypeError, ValueError):
+            return 0
+
     def _student_enrollments(self, partner):
         return request.env['language.enrollment'].sudo().search([
             ('student_id', '=', partner.id),
@@ -36,6 +46,7 @@ class StudentPortal(CustomerPortal):
         if not partner:
             return request.redirect('/my')
         today = fields.Date.context_today(request.env['res.users'])
+        back = self._self_tick_days()
         blocks = []
         for enr in self._student_enrollments(partner):
             cls = enr.class_id
@@ -60,8 +71,8 @@ class StudentPortal(CustomerPortal):
                     'date': day.strftime('%d-%m-%Y'),
                     'weekday': day.strftime('%A'),
                     'status': status,
-                    # the student can tick a class day that has come and is not ticked yet
-                    'can_mark': can_fill and not ticked and day <= today,
+                    # the student can mark Present / Absent on the class day (or up to `back` days later)
+                    'can_mark': can_fill and 0 <= (today - day).days <= back,
                 })
             blocks.append({'cls': cls, 'rows': rows, 'present': present, 'held': held})
         values = self._prepare_portal_layout_values()
@@ -70,8 +81,8 @@ class StudentPortal(CustomerPortal):
 
     @http.route('/my/student/attendance/mark', type='http', auth='user',
                 methods=['POST'], website=True)
-    def student_attendance_mark(self, class_id=None, idx=None, **kw):
-        """The student ticks his/her own attendance for a class date that has come (up to today).
+    def student_attendance_mark(self, class_id=None, idx=None, mark='present', **kw):
+        """The student marks his/her own attendance Present or Absent on the class day (or up to N days later, see _self_tick_days).
         The tick is written on the same Student Attendance line the staff see."""
         partner = self._student_partner()
         if not partner:
@@ -86,12 +97,17 @@ class StudentPortal(CustomerPortal):
             cls = enr.class_id
             today = fields.Date.context_today(request.env['res.users'])
             dates = cls._get_class_dates()[:MAX_DATES]
-            if 1 <= idx <= len(dates) and dates[idx - 1] <= today:
+            if 1 <= idx <= len(dates) and 0 <= (today - dates[idx - 1]).days <= self._self_tick_days():
                 sheet = request.env['language.student.attendance'].sudo()\
                     ._get_or_create_for_class(cls)
                 if sheet.state == 'draft':
                     sheet._sync_students()
                     line = sheet.line_ids.filtered(lambda l: l.student_id == partner)[:1]
-                    if line:
-                        line.write({'d%d' % idx: True})
+                    present = mark != 'absent'
+                    if line and bool(line['d%d' % idx]) != present:
+                        line.write({'d%d' % idx: present})
+                        # audit trail: who changed which day, and when
+                        sheet.message_post(body='%s marked himself/herself %s on %s (portal).' % (
+                            partner.name, 'present' if present else 'absent',
+                            dates[idx - 1].strftime('%d-%m-%Y')), author_id=partner.id)
         return request.redirect('/my/student/attendance')

@@ -41,8 +41,13 @@ class SchoolLeaveForm(models.Model):
     date_to = fields.Date(string='Date To', required=True, tracking=True,
                           default=fields.Date.context_today)
     duration = fields.Float(string='Duration (Days)', compute='_compute_duration', store=True)
+    # Teacher leave uses the Leave Type; Student leave uses the Reason selection below
     leave_type_id = fields.Many2one(
-        'school.leave.type', string='Leave Type', required=True, tracking=True)
+        'school.leave.type', string='Leave Type', tracking=True)
+    reason_type = fields.Selection(
+        [('sick', 'Sick Leave'),
+         ('emergency', 'Emergency')],
+        string='Reason', tracking=True)
     report_to_id = fields.Many2one(
         'hr.employee', string='Report To', compute='_compute_employee_info',
         store=True, readonly=False)
@@ -74,6 +79,12 @@ class SchoolLeaveForm(models.Model):
                 rec.duration = (rec.date_to - rec.date_from).days + 1
             else:
                 rec.duration = 0.0
+
+    @api.constrains('leave_type_id', 'reason_type')
+    def _check_leave_kind(self):
+        for rec in self:
+            if not rec.leave_type_id and not rec.reason_type:
+                raise ValidationError('Please choose a Leave Type (teacher) or a Reason (student).')
 
     @api.constrains('date_from', 'date_to')
     def _check_dates(self):

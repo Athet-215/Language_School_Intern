@@ -86,6 +86,7 @@
         <field name="groups" eval="[(4, ref('group_language_teacher'))]"/>
         <field name="domain_force">['|', ('class_id.class_teacher_id.school_employee_id.user_id', '=', user.id), ('teacher_id.school_employee_id.user_id', '=', user.id)]</field>
     </record>
+
     <record id="rule_teacher_teacher_session" model="ir.rule">
         <field name="name">Teacher: own hours</field>
         <field name="model_id" ref="model_language_teacher_session"/>

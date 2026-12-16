@@ -56,7 +56,14 @@
                                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                                 <input type="hidden" name="class_id" t-att-value="block['cls'].id"/>
                                                 <input type="hidden" name="idx" t-att-value="row['idx']"/>
-                                                <button type="submit" class="btn btn-sm btn-primary">Mark present</button>
+                                                <t t-if="row['status'] == 'present'">
+                                                    <input type="hidden" name="mark" value="absent"/>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">Mark absent</button>
+                                                </t>
+                                                <t t-else="">
+                                                    <input type="hidden" name="mark" value="present"/>
+                                                    <button type="submit" class="btn btn-sm btn-primary">Mark present</button>
+                                                </t>
                                             </form>
                                         </td>
                                     </tr>

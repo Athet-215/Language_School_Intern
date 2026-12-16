@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Employee Attendance settings (Settings > Technical > System Parameters) -->
+    <record id="param_work_start" model="ir.config_parameter">
+        <field name="key">language_attendance.work_start</field>
+        <field name="value">9.0</field>   <!-- 9.0 = 09:00, 9.5 = 09:30 -->
+    </record>
+    <record id="param_late_allow" model="ir.config_parameter">
+        <field name="key">language_attendance.late_allow</field>
+        <field name="value">15</field>    <!-- minutes after the start time before Late -->
+    </record>
+    <record id="param_work_days" model="ir.config_parameter">
+        <field name="key">language_attendance.work_days</field>
+        <field name="value">0,1,2,3,4,5</field>   <!-- 0 = Monday ... 6 = Sunday -->
+    </record>
+    <record id="param_tz" model="ir.config_parameter">
+        <field name="key">language_attendance.tz</field>
+        <field name="value">Asia/Yangon</field>
+    </record>
+    <record id="param_student_self_days" model="ir.config_parameter">
+        <field name="key">language_attendance.student_self_days</field>
+        <field name="value">0</field>     <!-- days after the class day a student may still tick (0 = only that day) -->
+    </record>
+</odoo>

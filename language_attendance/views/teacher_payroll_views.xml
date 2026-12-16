@@ -133,7 +133,7 @@
     </record>
 
     <menuitem id="menu_language_teacher_payroll_generate"
-              name="Generate Payroll"
+              name="Generate Teacher Payroll"
               parent="Language_School_Management.menu_language_payroll"
               action="action_language_teacher_payroll_wizard"
               sequence="30"/>
