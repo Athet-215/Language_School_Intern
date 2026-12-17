@@ -23,8 +23,9 @@ def _readonly_model(model_name):
     return FinanceReadonly
 
 
-PartnerReadonly = _readonly_model('res.partner')
 TemplateReadonly = _readonly_model('product.template')
 ProductReadonly = _readonly_model('product.product')
-SaleReadonly = _readonly_model('sale.order')
-PurchaseReadonly = _readonly_model('purchase.order')
+
+# Sale Order and Purchase Order are NOT read-only for Finance (Finance can create / edit them).
+# res.partner is NOT locked here: Finance can create / edit Vendors; Students / Teachers / Customers
+# stay view only because of rule_finance_partner_view_only (security/school_rules.xml).

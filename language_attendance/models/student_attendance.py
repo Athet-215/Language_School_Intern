@@ -1,7 +1,7 @@
 from lxml import etree
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 MAX_DATES = 40
 
@@ -134,8 +134,21 @@ class LanguageStudentAttendance(models.Model):
             'res_model': 'language.student.attendance.line',
             'views': [(view.id, 'tree')],
             'domain': [('sheet_id', '=', self.id)],
-            'context': {'attendance_class_id': cls.id},
+            'context': {'attendance_class_id': cls.id,
+                        'attendance_locked': self.state == 'done'},
         }
+
+    def write(self, vals):
+        if vals.get('state') == 'draft' and not self._can_set_draft():
+            if any(rec.state == 'done' for rec in self):
+                raise AccessError(_(
+                    'Only a School Manager can set a Done attendance back to Draft.'))
+        return super().write(vals)
+
+    def _can_set_draft(self):
+        user = self.env.user
+        return self.env.su or user.has_group('Language_School_Management.group_school_manager') \
+            or user.has_group('base.group_system')
 
     def action_done(self):
         self.write({'state': 'done'})
@@ -199,6 +212,15 @@ class LanguageStudentAttendanceLine(models.Model):
             rec.present_percent = (present / total) if total else 0.0
             rec.absent_count = max(held - present, 0)
 
+    def write(self, vals):
+        """Done attendance is locked: nobody can change a tick until a School Manager sets
+        the sheet back to Draft (system tasks that run with sudo, e.g. the portal, are not blocked)."""
+        if not self.env.su and any(rec.sheet_id.state == 'done' for rec in self):
+            raise UserError(_(
+                'This attendance is Done. A School Manager has to set it to Draft '
+                'before the ticks can be changed.'))
+        return super().write(vals)
+
     def _auto_tick(self, force=False):
         """Every enrolled student is Present by default: tick each class day up to today.
         The attendance person only unticks
@@ -232,4 +254,5 @@ class LanguageStudentAttendanceLine(models.Model):
     def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
         res = super().fields_view_get(
             view_id=view_id, view_type=view_type, toolbar=toolbar, submenu=submenu)
-        return _set_date_columns(self.env, res, view_type)
+        return _set_date_columns(
+            self.env, res, view_type, readonly=bool(self.env.context.get('attendance_locked')))

@@ -62,7 +62,8 @@
                                attrs="{'required': [('is_class', '=', True), ('type', '=', 'service')]}"/>
                         <field name="class_intake_id" options="{'no_create': True}"/>
                         <field name="class_teacher_id" options="{'no_create': True}"/>
-                        <field name="class_student_service_id" options="{'no_create': True}"/>
+                        <field name="class_student_service_id" options="{'no_create': True}"
+                               domain="[('school_type', '=', 'staff')]"/>
                         <field name="class_room_id"
                                domain="[('branch_city_id', '=', class_city_id)]"
                                options="{'no_create': True}"

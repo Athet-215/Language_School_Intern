@@ -43,7 +43,7 @@ access_intake_class_report,intake.class.report,model_school_intake_class_report,
 access_school_intake_attendance_report,school.intake.attendance.report,model_school_intake_attendance_report,base.group_user,1,0,0,0
 
 access_res_partner_manager,res_partner.manager,base.model_res_partner,group_school_manager,1,1,1,1
-access_res_partner_finance,res_partner.finance,base.model_res_partner,group_school_finance,1,0,0,0
+access_res_partner_finance,res_partner.finance,base.model_res_partner,group_school_finance,1,1,1,0
 access_sale_order_manager,sale_order.manager,sale.model_sale_order,group_school_manager,1,1,1,1
 access_sale_order_line_manager,sale_order_line.manager,sale.model_sale_order_line,group_school_manager,1,1,1,1
 access_sale_order_template_manager,sale_order_template.manager,sale_management.model_sale_order_template,group_school_manager,1,0,0,0
